@@ -317,7 +317,7 @@
       },
       {
         "commits": 33,
-        "lines": 996,
+        "lines": 1004,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -4796,8 +4796,8 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 2,
-        "lines": 12194,
+        "commits": 3,
+        "lines": 14466,
         "path": "site/package-lock.json"
       },
       {
@@ -5076,9 +5076,17 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-11-12T00:55:58.107Z",
+  "generatedAt": "2026-12-05T18:22:23.449Z",
   "generatedFrom": {
-    "commit": "25c0939b23cf351bea1421c897f0476c6968ea5e"
+    "commit": "b8e150fb68efd9d7c3231433b7aa739f9ed5533a"
+  },
+  "packageImports": {
+    "filesWithLeftOutImports": 0,
+    "importSitesNotPackageNames": 0,
+    "importSitesPackageInternal": 0,
+    "importSitesResolvedInRepository": 0,
+    "namesLeftOut": {},
+    "namesLeftOutOmitted": 0
   },
   "pairs": [
     {
@@ -5554,16 +5562,16 @@
     "floor": "fallen",
     "floorHeld": true,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-11-11T17:41:37-05:00",
+    "headDate": "2026-12-01T06:01:33-05:00",
     "inScopeFiles": 945,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 370,
+    "qualifyingCommits": 371,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-05-15T22:41:37.000Z",
+    "since": "2026-06-04T11:01:33.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
