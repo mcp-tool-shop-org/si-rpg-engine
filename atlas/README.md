@@ -1,6 +1,6 @@
 # si-rpg-engine: how it works
 
-Mapped at 2026-11-12 from commit 25c0939 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit b8e150f by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,9 +8,9 @@ Deterministic 3D RPG tick: the model proposes, a checker admits, and the host dr
 
 17 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (141), Rust (6), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 15 doors; the busiest is CI, which reaches 9 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).
 
-## What changed since 2026-11-11 (06c9367)
+## What changed since 2026-11-12 (25c0939)
 
-Nothing structural changed since 2026-11-11; 1 file changed content.
+Nothing structural changed since 2026-11-12; 2 files changed content.
 
 ## What comes in
 
@@ -167,7 +167,7 @@ No two parts export a helper that looks alike.
 
 ## Hand-authored
 
-People write .github/, docs/, predicates/beliefs/, predicates/hazards/, predicates/intents/, predicates/roles/, the repository root and worlds/; 2 writes with paths built at run time may land here.
+People write .github/, docs/ and the repository root. The data in predicates/beliefs/, predicates/hazards/, predicates/intents/, predicates/roles/ and worlds/ is written by no code this map names; 2 writes with paths built at run time may land here.
 
 ## Where to start
 
