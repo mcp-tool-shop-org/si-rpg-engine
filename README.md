@@ -11,6 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
   <a href="https://mcp-tool-shop-org.github.io/si-rpg-engine/"><img src="https://img.shields.io/badge/Landing-Page-blue" alt="Landing Page"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/si-rpg-engine"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/si-rpg-engine/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17694"><img src="https://www.bestpractices.dev/projects/17694/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 si-rpg-engine is a simulation core for 3D worlds that replays exactly. It steps physics at a fixed 64 steps per second, records a fingerprint of the world after every step, and can rebuild any run from its starting seed and the inputs it accepted, bit for bit. The physics is Rust compiled to one WebAssembly file. A language model may suggest what happens next; hand-written rules decide what gets in. It is the counterpart to [ai-rpg-engine](https://github.com/mcp-tool-shop-org/ai-rpg-engine), and it is measured by what it simulates.
