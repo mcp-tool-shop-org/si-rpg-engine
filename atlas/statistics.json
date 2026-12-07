@@ -353,8 +353,8 @@
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 3,
-        "lines": 241,
+        "commits": 4,
+        "lines": 245,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -403,8 +403,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 68,
-        "lines": 637,
+        "commits": 69,
+        "lines": 638,
         "path": "README.md"
       },
       {
@@ -434,7 +434,7 @@
       },
       {
         "commits": 128,
-        "lines": 5225,
+        "lines": 5215,
         "path": "atlas/README.md"
       },
       {
@@ -444,17 +444,17 @@
       },
       {
         "commits": 128,
-        "lines": 19521,
+        "lines": 19444,
         "path": "atlas/page.json"
       },
       {
         "commits": 128,
-        "lines": 36061,
+        "lines": 36192,
         "path": "atlas/statistics.json"
       },
       {
         "commits": 128,
-        "lines": 83386,
+        "lines": 83388,
         "path": "atlas/structure.json"
       },
       {
@@ -5128,9 +5128,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-07T18:13:29.740Z",
+  "generatedAt": "2026-12-07T19:22:21.100Z",
   "generatedFrom": {
-    "commit": "b90dd105d382440885d695dc591324fe02c7854a"
+    "commit": "299e0ead4a8ca4b1edc97a60b69c103bb6edd697"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -5621,16 +5621,16 @@
     "floor": "fallen",
     "floorHeld": true,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-07T13:11:33-05:00",
+    "headDate": "2026-12-07T13:47:06-05:00",
     "inScopeFiles": 952,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 374,
+    "qualifyingCommits": 375,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-10T18:11:33.000Z",
+    "since": "2026-06-10T18:47:06.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

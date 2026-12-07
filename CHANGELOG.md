@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-07
+
+Release workflow fixes for npm OIDC Trusted Publishing and GitHub Immutable Releases. `v0.4.1` was skipped on npm and release assets due to the immutable-release tag lock after `node-version: 26` resolved to cached Node `26.13.1` (bundling `npm 11.20.0`, below the `npm >= 11.21.0` OIDC dist-tag gate).
+
+### Changed
+
+- **Draft-first immutable release publishing.** Switched `.github/workflows/release.yml` to trigger on `v*` tag pushes (`push: tags: ['v*']` plus `workflow_dispatch`), run npm OIDC publishing and Sigstore provenance attestation (`actions/attest-build-provenance`), extract release notes from `CHANGELOG.md`, and create a draft GitHub Release (`gh release create --draft --verify-tag`) with all tarballs, `si-solver-<version>.wasm`, checksums, and `.sigstore.json` attached before publishing as an immutable release.
+
+### Fixed
+
+- **Pinned Node `26.14.0` in `.github/workflows/release.yml`.** Explicitly pinned `node-version: "26.14.0"` (bundling `npm 11.21.3`) in `actions/setup-node` so OIDC `npm dist-tag` does not hit cached Node `26.13.1` (`npm 11.20.0`).
+
+### Golden hashes at this release
+
+| Harness | Hash |
+|---|---|
+| `harness/sim.mjs` (product) | `69a671f962665563` |
+| `harness/arith.mjs` (arithmetic contract) | `0d38671370d12d1e` |
+| `fixtures/solver.sha256` (Linux binary) | `e2cd413f2b8d26f395859c5592a5b2e9ac120e20cf1610de39ad95f8331b98b8` |
+
 ## [0.4.1] - 2026-12-07
 
 Supply-chain hardening, Rust vulnerability remediation, fuzzing harnesses, and release provenance attestation.
@@ -181,7 +201,8 @@ The first release. Version numbers before 0.1.0 were internal slice counters and
 | `harness/arith.mjs` (arithmetic contract) | `0d38671370d12d1e` |
 | `fixtures/solver.sha256` (Linux binary) | `ede99ea1e51ec3ca12afa407764a66acf98eda3d7c36ac70397a6105c76fb5f0` |
 
-[Unreleased]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.2.0...v0.3.0
