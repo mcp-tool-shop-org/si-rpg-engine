@@ -1,38 +1,42 @@
 # si-rpg-engine: how it works
 
-Mapped at 2026-12-05 from commit b8e150f by Atlas 1.28.0.
+Mapped at 2026-12-07 from commit b90dd10 by Atlas 1.28.0.
 
 ## What this is
 
 Deterministic 3D RPG tick: the model proposes, a checker admits, and the host draws committed frames. (written by a person)
 
-17 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (141), Rust (6), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 15 doors; the busiest is CI, which reaches 9 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).
+18 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (141), Rust (10), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 9 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).
 
-## What changed since 2026-11-12 (25c0939)
+## What changed since 2026-12-07 (6d5f704)
 
-Nothing structural changed since 2026-11-12; 2 files changed content.
+Nothing structural changed since 2026-12-07; 1 file changed content.
 
 ## What comes in
 
-1. **CI.** On a pull request touching 13 paths; on a push to main touching 13 paths; or by hand. Runs harness/binding.test.js, harness/bundle.mjs, harness/bundle.test.js and 55 more; checks fixtures/golden-arith.txt, fixtures/golden.txt, harness/arith.mjs and 105 more.
+1. **CI.** On a pull request touching 14 paths; on a push to main touching 14 paths; or by hand. Runs harness/binding.test.js, harness/bundle.mjs, harness/bundle.test.js and 56 more; checks fixtures/golden-arith.txt, fixtures/golden.txt, harness/arith.mjs and 105 more.
 2. **Corpus.** On a schedule (`17 6 * * 1`), Monday at 06:17 UTC; or by hand. Runs harness/corpus.mjs and solver/build.mjs.
 3. **Release.** When a release is published; or by hand. Runs solver/build.mjs, tools/publish-release.sh and tools/stage-release.mjs.
 4. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
-5. **propose** (a command of a private package, which nothing ships). Runs packages/propose/bin/propose.js.
-6. **bench** (a command of a private package, which nothing ships). Runs packages/bench/bin/bench.js.
-7. **host** (a command of a private package, which nothing ships, from package.json). Runs packages/host/bin/host.js.
-8. **host** (a command people run, from packages/host/package.json). Runs packages/host/bin/host.js.
-9. **load** (a command of a private package, which nothing ships, from package.json). Runs packages/load/bin/load.js.
-10. **load** (a command people run, from packages/load/package.json). Runs packages/load/bin/load.js.
-11. **write-golden** (a command of a private package, which nothing ships). Runs harness/sim.mjs and harness/write-golden.js.
-12. **play** (a command of a private package, which nothing ships, from package.json). Runs packages/tick/bin/play.js.
-13. **play** (a command people run, from packages/tick/package.json). Runs packages/tick/bin/play.js.
-14. **replay** (a command of a private package, which nothing ships, from package.json). Runs packages/tick/bin/replay.js.
-15. **replay** (a command people run, from packages/tick/package.json). Runs packages/tick/bin/replay.js.
+5. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`53 22 * * 4`), Thursday at 22:53 UTC; or by hand. Runs no file this map can see.
+6. **propose** (a command of a private package, which nothing ships). Runs packages/propose/bin/propose.js.
+7. **bench** (a command of a private package, which nothing ships). Runs packages/bench/bin/bench.js.
+8. **host** (a command of a private package, which nothing ships, from package.json). Runs packages/host/bin/host.js.
+9. **host** (a command people run, from packages/host/package.json). Runs packages/host/bin/host.js.
+10. **load** (a command of a private package, which nothing ships, from package.json). Runs packages/load/bin/load.js.
+11. **load** (a command people run, from packages/load/package.json). Runs packages/load/bin/load.js.
+12. **write-golden** (a command of a private package, which nothing ships). Runs harness/sim.mjs and harness/write-golden.js.
+13. **fuzz_box_step** (a command built from fuzz, which nothing ships). Runs fuzz/fuzz_targets/fuzz_box_step.rs.
+14. **fuzz_mesh_validate** (a command built from fuzz, which nothing ships). Runs fuzz/fuzz_targets/fuzz_mesh_validate.rs.
+15. **fuzz_solver_step** (a command built from fuzz, which nothing ships). Runs fuzz/fuzz_targets/fuzz_solver_step.rs.
+16. **play** (a command of a private package, which nothing ships, from package.json). Runs packages/tick/bin/play.js.
+17. **play** (a command people run, from packages/tick/package.json). Runs packages/tick/bin/play.js.
+18. **replay** (a command of a private package, which nothing ships, from package.json). Runs packages/tick/bin/replay.js.
+19. **replay** (a command people run, from packages/tick/package.json). Runs packages/tick/bin/replay.js.
 
 ## What happens through CI
 
-1. The workflow runs 10 files in bench, 24 files in harness, packages/host/host.test.js in host, packages/load/load.test.js in load, packages/propose/propose.test.js and packages/propose/record.test.js in propose, and 20 files in 7 more places; it checks fixtures/golden-arith.txt and fixtures/golden.txt in fixtures, 16 files in harness, packages/bench/ in bench, packages/frame/frame.js, packages/frame/hash.js and packages/frame/types.d.ts in frame, packages/host/ in host, and 52 files in 9 more places.
+1. The workflow runs 10 files in bench, 24 files in harness, packages/host/host.test.js in host, packages/load/load.test.js in load, packages/propose/propose.test.js and packages/propose/record.test.js in propose, and 21 files in 7 more places; it checks fixtures/golden-arith.txt and fixtures/golden.txt in fixtures, 16 files in harness, packages/bench/ in bench, packages/frame/frame.js, packages/frame/hash.js and packages/frame/types.d.ts in frame, packages/host/ in host, and 52 files in 9 more places.
    1. Inside harness/bundle.mjs, `makeBundle` does, in order: `withRecords` and `captureBundle` (tick).
    2. Inside harness/course.test.js, `stepRun` does, in order: `recordRun` and `createWorld` (tick).
    3. Inside harness/outcome.test.js, `translatedRun` does, in order: `productInit`, `recordRun`, `createWorld` (tick), `sleepWatch` and `applyProductAct`.
@@ -92,9 +96,11 @@ CI writes only to solver/dist/, which is not tracked.
 
 **Corpus** runs harness/corpus.mjs and solver/build.mjs, reaches frame, load and tick, writes to fixtures/sweep/verdicts.json and to solver/dist/, which is not tracked, runs git, and opens an issue when it fails.
 
-**Release** runs solver/build.mjs, tools/publish-release.sh and tools/stage-release.mjs, and writes to .release and solver/dist/, which are not tracked.
+**Release** runs solver/build.mjs, tools/publish-release.sh and tools/stage-release.mjs, writes to .release and solver/dist/, which are not tracked, and uploads release-artifacts/* and files named at run time to the release on a release event.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
+
+**OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
 **propose** (a command of a private package, which nothing ships) runs packages/propose/bin/propose.js and reaches frame, harness and tick.
 
@@ -110,6 +116,12 @@ CI writes only to solver/dist/, which is not tracked.
 
 **write-golden** (a command of a private package, which nothing ships) runs harness/sim.mjs and harness/write-golden.js, reaches frame and tick, and writes to fixtures/golden-behaviour.json and fixtures/golden.txt.
 
+**fuzz_box_step** (a command built from fuzz, which nothing ships) runs fuzz/fuzz_targets/fuzz_box_step.rs and reaches solver.
+
+**fuzz_mesh_validate** (a command built from fuzz, which nothing ships) runs fuzz/fuzz_targets/fuzz_mesh_validate.rs and reaches solver.
+
+**fuzz_solver_step** (a command built from fuzz, which nothing ships) runs fuzz/fuzz_targets/fuzz_solver_step.rs and reaches solver.
+
 **play** (a command of a private package, which nothing ships, from package.json) runs packages/tick/bin/play.js and reaches frame.
 
 **play** (a command people run, from packages/tick/package.json) runs packages/tick/bin/play.js and reaches frame.
@@ -122,10 +134,10 @@ CI writes only to solver/dist/, which is not tracked.
 
 - **tick** is imported by 5 parts (bench, harness, host, load, propose) and sits on the path of 13 doors.
 - **frame** is imported by 2 parts (harness, tick) and sits on the path of 12 doors.
+- **solver** is imported by 1 part (fuzz), is run as a child process by 1 part (bench), and sits on the path of 7 doors.
 - **harness** is imported by 1 part (propose), and by 1 more only from tests; it sits on the path of 4 doors.
 - **load** is imported by 1 part (harness), and by 1 more only from tests; it sits on the path of 4 doors.
 - **propose** is imported by 1 part (bench) and sits on the path of 2 doors.
-- **solver** is run as a child process by 1 part (bench) and sits on the path of 4 doors.
 - **host** is imported only from tests, by 1 part (harness), and sits on the path of 3 doors.
 - **fixtures/golden.txt** is written by harness and read by harness and workflows, and by 3 tests; a hand edit reaches every reader.
 

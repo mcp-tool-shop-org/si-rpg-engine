@@ -8,3 +8,6 @@ site/.astro/
 site/dist/
 site/node_modules/
 .polyglot-cache.json
+fuzz/target/
+fuzz/artifacts/
+fuzz/Cargo.lock

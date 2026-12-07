@@ -1,0 +1,38 @@
+[package]
+name = "si-solver-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+si-solver = { path = "../solver" }
+
+[patch.crates-io]
+rstar = { git = "https://github.com/georust/rstar.git", rev = "d2fdf356570eb56b4d4614c3e285030a79f74b9f" }
+
+[[bin]]
+name = "fuzz_solver_step"
+path = "fuzz_targets/fuzz_solver_step.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_mesh_validate"
+path = "fuzz_targets/fuzz_mesh_validate.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_box_step"
+path = "fuzz_targets/fuzz_box_step.rs"
+test = false
+doc = false
+bench = false

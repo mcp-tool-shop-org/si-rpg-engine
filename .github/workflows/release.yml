@@ -17,8 +17,7 @@ on:
         type: boolean
         default: true
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
@@ -33,25 +32,47 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+      # Node 24 (LTS) bundles npm 11.21.3+ (>= 11.21.0), supporting OIDC
+      # trusted publishing and dist-tag without an unpinned `npm install -g`.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
-      - name: Install pinned npm for OIDC dist-tags
-        run: npm install -g npm@11.21.0 --ignore-scripts
+      - name: Require npm >= 11.21.0 for OIDC dist-tags
+        run: |
+          NPM_VERSION="$(npm --version)"
+          echo "node $(node --version), npm ${NPM_VERSION}"
+          if ! node -e 'const [maj, min] = process.argv[1].split(".").map(Number); process.exit(maj > 11 || (maj === 11 && min >= 21) ? 0 : 1)' "${NPM_VERSION}"; then
+            echo "::error::npm ${NPM_VERSION} cannot run OIDC dist-tag (needs >= 11.21.0)."
+            exit 1
+          fi
 
       - run: npm ci
 
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify release tag matches package.json version
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          TAG_VERSION="${RELEASE_TAG#v}"
+          echo "Tag: ${RELEASE_TAG} -> ${TAG_VERSION} | package.json: ${PKG_VERSION}"
+          if [ "${PKG_VERSION}" != "${TAG_VERSION}" ]; then
+            echo "::error::Release tag ${TAG_VERSION} does not match package.json version ${PKG_VERSION}"
+            exit 1
+          fi
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: "1.98.1"
           targets: wasm32-unknown-unknown
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: solver
 
@@ -61,8 +82,74 @@ jobs:
       - name: Stage the packages
         run: node tools/stage-release.mjs
 
+      - name: Pack release artifacts and checksums
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          rm -rf release-artifacts
+          mkdir -p release-artifacts
+          for dir in .release/frame .release/tick .release/host .release/load; do
+            npm pack "./${dir}" --ignore-scripts --pack-destination release-artifacts
+          done
+          cp solver/target/wasm32-unknown-unknown/release/si_solver.wasm "release-artifacts/si-solver-${VERSION}.wasm"
+          (cd release-artifacts && sha256sum * > "checksums-${VERSION}.txt")
+          ls -la release-artifacts
+
+      - name: Upload release artifacts for attestation
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-artifacts
+          path: release-artifacts/*
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Publish
         env:
           DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && 'true' || 'false' }}
           RELEASE_PRERELEASE: ${{ github.event_name == 'release' && github.event.release.prerelease == true && 'true' || 'false' }}
         run: bash tools/publish-release.sh
+
+  attest:
+    name: Attest and upload GitHub Release assets
+    needs: npm
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-artifacts
+          path: release-artifacts
+
+      - name: Attest build provenance (SLSA / Sigstore)
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release-artifacts/*
+
+      - name: Stage Sigstore attestation bundle for release
+        env:
+          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          if [ -z "${BUNDLE_PATH}" ] || [ ! -f "${BUNDLE_PATH}" ]; then
+            echo "::error::actions/attest-build-provenance did not emit bundle-path ('${BUNDLE_PATH}')"
+            exit 1
+          fi
+          cp "${BUNDLE_PATH}" "release-artifacts/si-rpg-engine-${VERSION}.sigstore.json"
+          ls -la release-artifacts
+
+      - name: Upload attested artifacts to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          gh release upload "${RELEASE_TAG}" release-artifacts/* --repo "${GITHUB_REPOSITORY}" --clobber

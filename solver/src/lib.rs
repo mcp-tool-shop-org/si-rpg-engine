@@ -404,3 +404,10 @@ pub extern "C" fn step(n_bodies: u32, n_colliders: u32) -> u32 {
     }
     1
 }
+
+// Re-export the product solver's C ABI entrypoints at the crate root so
+// integration tests and fuzz targets can exercise them directly through the rlib.
+pub use rapier_law::{
+    canon_zero, heights_ptr, mesh_indices_ptr, mesh_positions_ptr, mesh_prepare, snapshot_len,
+    snapshot_ptr, solver_load, solver_rebuilds, solver_step,
+};

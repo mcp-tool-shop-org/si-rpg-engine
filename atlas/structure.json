@@ -4808,7 +4808,7 @@
           "path": "fixtures/shape-traversal.json"
         },
         {
-          "hash": "9e6820ac946e4cc6caeb66d69375f1b00081d554d94c855df3846ecded5630bb",
+          "hash": "4f3029672ee82f59b2fa7b1958b979fe1062396f7956cbb835e9d1620b3f7dcc",
           "path": "fixtures/solver.sha256"
         },
         {
@@ -5091,7 +5091,7 @@
           "path": "packages/frame/hash.js"
         },
         {
-          "hash": "1130c4ed365ac1e220b171ff57d9823f7cf00c2019dbea4cbb418154b96e0dc2",
+          "hash": "8e955f683b9ce9e325d6477f681936b6950746fc8098e94a4aab83a09b598d2a",
           "path": "packages/frame/package.json"
         },
         {
@@ -5110,6 +5110,54 @@
         "node --test"
       ],
       "testedBy": 17,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [
+        "fuzz/fuzz_targets/fuzz_box_step.rs",
+        "fuzz/fuzz_targets/fuzz_mesh_validate.rs",
+        "fuzz/fuzz_targets/fuzz_solver_step.rs"
+      ],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "d484be61dc970291ffdac476833e0b06d7356a4fbd5717f5930e8792de903e7b",
+          "path": "fuzz/Cargo.toml"
+        },
+        {
+          "hash": "ac8e2fa84a370c1569ece6c9d53c965a5c42b92cf72f05b266051c33937aa936",
+          "importsFiles": [
+            "solver/src/lib.rs"
+          ],
+          "path": "fuzz/fuzz_targets/fuzz_box_step.rs"
+        },
+        {
+          "hash": "4b8dc6c518fd74c6183c46e3af94501829419668ee048b43078b5b58034089b7",
+          "importsFiles": [
+            "solver/src/lib.rs"
+          ],
+          "path": "fuzz/fuzz_targets/fuzz_mesh_validate.rs"
+        },
+        {
+          "hash": "26acb21262e49662f9b7479d7f48fa26ecc5394552a61780f48c852db64260a4",
+          "importsFiles": [
+            "solver/src/lib.rs"
+          ],
+          "path": "fuzz/fuzz_targets/fuzz_solver_step.rs"
+        }
+      ],
+      "globs": [
+        "fuzz/**"
+      ],
+      "importConfidence": "full",
+      "name": "fuzz",
+      "origin": "authored",
+      "role": "test",
+      "testedBy": 0,
       "unresolvedSites": 0
     },
     {
@@ -9425,7 +9473,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "7ed5b46be1f534d7c4287d14cf870ec4ea31d6271e3e5f030ad814c6a95f1214",
+          "hash": "8c2aa94b30952cb5369ddbb17f5dc8f29e9188301d27bc63044247f2aea2d63e",
           "path": "packages/host/package.json"
         },
         {
@@ -9655,7 +9703,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "2c1e4e1202937c69020eef9fa0cb0fc1626f59ae9c0065a021efcccaae0543c7",
+          "hash": "75a9259643f02ee8307dc8661c36d2c00ad12d87323d4c92cf3f556977c75e07",
           "path": "packages/load/package.json"
         },
         {
@@ -11602,11 +11650,11 @@
           "path": ".gitattributes"
         },
         {
-          "hash": "84b4235286f853900fd253dd4781e98c3bc70b84d22ae4da237d3241c16acd86",
+          "hash": "cf422c94ffd978a387a2af7b105d96d0fb0e31f5c19f57bfa601ba5624cbabeb",
           "path": ".gitignore"
         },
         {
-          "hash": "b3d3ee715f9ed25c0fa4a2a8bcfcf3c3de1cd3e9d573278d26653a2dfb9c5704",
+          "hash": "3062691f6fa1962ffe8c568981e3fbe6bed02576f811d83b916f4c942c24e7c4",
           "path": "CHANGELOG.md"
         },
         {
@@ -11634,7 +11682,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "811ccf0377ed5af7994b6f5359724533be3f1dc6dde6386e61c27062f6201f3d",
+          "hash": "299795870ebd8d7a55ece4c19a51e8d18fb15fa8c7f80cad7ebc8c831ead47cf",
           "path": "README.md"
         },
         {
@@ -11662,11 +11710,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "bb70eb3008182889a6220c73caac7658d5bd86f50d7d50e20cb096e6eb3f78de",
+          "hash": "0a005412891313a90aa5d72d8e5182bab132964145e95defb3069801e5956c3b",
           "path": "package-lock.json"
         },
         {
-          "hash": "590f3ffb4bcd42c613ad8a5f7edb31c9ac2275d9c9324c86c1138c316a7e993b",
+          "hash": "cd00911a434aec44ca2c8d75558d7a23a977334835d2693d4b080ab45f568087",
           "path": "package.json"
         },
         {
@@ -11700,11 +11748,11 @@
           "path": "solver/.cargo/config.toml"
         },
         {
-          "hash": "cf168c0cf0ff225dea4aaa2dfa4b82b906016e0f116c01fa705295203664aa83",
+          "hash": "f061248be3d97fc2979d15d97c665e88cbb8bb89f14cae93af3eadd5536af37a",
           "path": "solver/Cargo.lock"
         },
         {
-          "hash": "1499db368953cd349bff60ae9e6ca894f5beefcc3280c56bf93df0ccb0999987",
+          "hash": "e52e6e82ed0ffed48e00b33d472b7367bbfd7d7b510cc5e65c89128f83d56b68",
           "path": "solver/Cargo.toml"
         },
         {
@@ -12458,7 +12506,7 @@
               "line": 89
             }
           ],
-          "hash": "51e5fb26a29169c4005801b61fabb825d7ac79e15482588335f8996fb513419b",
+          "hash": "528ac48951ba287620a634155f9830162f9b4992010e5d6945ec7b0a793dd434",
           "importsFiles": [
             "solver/src/arena.rs",
             "solver/src/impulses.rs",
@@ -12605,6 +12653,15 @@
           ],
           "path": "solver/src/rapier_law.rs",
           "testsInside": true
+        },
+        {
+          "hash": "379358ae986abe8cebe564e27fa05429e49d5b84a5480837006eb6fe024d0b5e",
+          "importsFiles": [
+            "solver/src/lib.rs"
+          ],
+          "library": "solver/src/lib.rs",
+          "path": "solver/tests/fuzz_corpus.rs",
+          "testsInside": true
         }
       ],
       "globs": [
@@ -12628,7 +12685,7 @@
         "cargo test",
         "node --test"
       ],
-      "testedBy": 4,
+      "testedBy": 5,
       "unresolvedNamed": [
         {
           "path": "solver/lint.test.js",
@@ -13837,7 +13894,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "013d758884c8cb2df40893ae591c4cca952df3019ff9a33f144e01549f28ded5",
+          "hash": "22c19752e2a1fb231244db1d92cceb237b759e8b51d5fb16ee79920662729cf1",
           "path": "packages/tick/package.json"
         },
         {
@@ -15238,20 +15295,28 @@
       "externals": 0,
       "files": [
         {
-          "hash": "71ead7fd90b9d6c8c5d410c0c383118a3fb79566950a3c79e9cd4ad12c44ceea",
+          "hash": "d7f667ec0da3ccfcc4a444ff06d89d6ef911d15635b5f92c7611cef923f026e4",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "22d1ef9b2dd5a666c9d74fdabf4bc82adfe9b0f5704ae6cf2b31b08de5f8fef2",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "9462a587238208d0e6e73af4d6447dfc6814a7b7e3d91b61877d48f9a889952e",
+          "hash": "1e9fe9c017206c0ab807cc7d7996d3841d34680542e3010b68343f58d0b0009b",
           "path": ".github/workflows/corpus.yml"
         },
         {
-          "hash": "fe1db5f18ca42c6e2363f0860db9c117b03a6bff39b375189f7c9d2f1882b4a1",
+          "hash": "d22014f93774d8eecc3fc1d9da68c514f594f1ab4ad43d59395b8e78bb70f457",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "4838237b27847170cd83c5325757c47a5c17a8359c91d5b2a656385c8f8de2c1",
+          "hash": "77bb4ec0696c39c7eb1003272e21447aaa8ea536ac44ccf8fd2b33be64a45d49",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "9f8cd95f7b8e87c21573ca4adb8ef68e035afb07e70aa4506423a18d2eb04d3f",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -15620,7 +15685,7 @@
         {
           "boundary": "solver",
           "depth": 0,
-          "files": 10
+          "files": 11
         },
         {
           "boundary": "tick",
@@ -16104,6 +16169,14 @@
           "via": "cargo test"
         },
         {
+          "directory": true,
+          "job": "engines",
+          "matched": true,
+          "path": "solver/tests/",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
           "job": "engines",
           "path": "tools/coordinator/check-translations.test.js",
           "runKind": "executes"
@@ -16164,7 +16237,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 90,
+      "runsCount": 91,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -16180,7 +16253,7 @@
       "tests": [
         {
           "dir": "solver",
-          "files": 3,
+          "files": 4,
           "job": "engines",
           "runner": "cargo test",
           "step": "Run the law's native tests"
@@ -16211,6 +16284,7 @@
             "atlas/**",
             "codecov.yml",
             "fixtures/**",
+            "fuzz/**",
             "harness/**",
             "package-lock.json",
             "package.json",
@@ -16232,6 +16306,7 @@
             "atlas/**",
             "codecov.yml",
             "fixtures/**",
+            "fuzz/**",
             "harness/**",
             "package-lock.json",
             "package.json",
@@ -16601,9 +16676,11 @@
           "dir": "",
           "job": "npm",
           "programs": [
+            "echo",
+            "node",
             "npm"
           ],
-          "step": "Install pinned npm for OIDC dist-tags"
+          "step": "Require npm >= 11.21.0 for OIDC dist-tags"
         },
         {
           "dir": "",
@@ -16612,6 +16689,15 @@
             "npm"
           ],
           "step": "3"
+        },
+        {
+          "dir": "",
+          "job": "npm",
+          "programs": [
+            "echo",
+            "node"
+          ],
+          "step": "Verify release tag matches package.json version"
         },
         {
           "dir": "",
@@ -16633,13 +16719,63 @@
           "dir": "",
           "job": "npm",
           "programs": [
+            "cd",
+            "cp",
+            "ls",
+            "mkdir",
+            "node",
+            "npm",
+            "rm",
+            "sha256sum"
+          ],
+          "step": "Pack release artifacts and checksums"
+        },
+        {
+          "dir": "",
+          "job": "npm",
+          "programs": [
             "bash"
           ],
           "step": "Publish"
+        },
+        {
+          "dir": "",
+          "job": "attest",
+          "programs": [
+            "cp",
+            "echo",
+            "ls"
+          ],
+          "step": "Stage Sigstore attestation bundle for release"
+        },
+        {
+          "dir": "",
+          "job": "attest",
+          "programs": [
+            "gh"
+          ],
+          "step": "Upload attested artifacts to GitHub Release"
         }
       ],
       "elsewhere": [],
       "file": ".github/workflows/release.yml",
+      "gated": [
+        {
+          "jobs": [
+            "attest",
+            "npm"
+          ],
+          "pushes": false,
+          "sends": [
+            "assets:file:release-artifacts/*",
+            "assets:files"
+          ],
+          "stages": [],
+          "when": {
+            "event": "release"
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
@@ -16660,22 +16796,45 @@
             {
               "ranges": [
                 {
-                  "from": "22",
-                  "range": ">=22.0.0 <23.0.0-0"
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
                 }
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "version": "24"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "attest",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
             }
           ]
         }
       ],
       "landings": [],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "npm",
+          "path": "package.json"
+        }
+      ],
       "name": "Release",
       "permissions": [
+        "attestations:write",
         "contents:read",
+        "contents:write",
         "id-token:write"
       ],
       "pushes": false,
@@ -16742,10 +16901,238 @@
       ],
       "uses": [
         "Swatinem/rust-cache",
+        "actions/attest-build-provenance",
         "actions/checkout",
+        "actions/download-artifact",
         "actions/setup-node",
+        "actions/upload-artifact",
         "dtolnay/rust-toolchain"
       ],
+      "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "53 22 * * 4",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "fuzz/Cargo.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "fuzz_box_step",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "solver",
+          "depth": 1,
+          "enters": {
+            "file": "solver/src/lib.rs",
+            "from": "fuzz/fuzz_targets/fuzz_box_step.rs"
+          },
+          "files": 5
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "fuzz/fuzz_targets/fuzz_box_step.rs",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "unshipped": true,
+      "uses": [],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "fuzz/Cargo.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "fuzz_mesh_validate",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "solver",
+          "depth": 1,
+          "enters": {
+            "file": "solver/src/lib.rs",
+            "from": "fuzz/fuzz_targets/fuzz_mesh_validate.rs"
+          },
+          "files": 5
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "fuzz/fuzz_targets/fuzz_mesh_validate.rs",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "unshipped": true,
+      "uses": [],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "fuzz/Cargo.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "fuzz_solver_step",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "solver",
+          "depth": 1,
+          "enters": {
+            "file": "solver/src/lib.rs",
+            "from": "fuzz/fuzz_targets/fuzz_solver_step.rs"
+          },
+          "files": 5
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "fuzz/fuzz_targets/fuzz_solver_step.rs",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "unshipped": true,
+      "uses": [],
       "usesWorkflowToken": false
     },
     {
@@ -17537,6 +17924,11 @@
       "to": "tick"
     },
     {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "solver"
+    },
+    {
       "from": "harness",
       "kind": "file",
       "to": "frame"
@@ -17603,8 +17995,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "b8e150fb68efd9d7c3231433b7aa739f9ed5533a",
-    "tracked": 940
+    "commit": "b90dd105d382440885d695dc591324fe02c7854a",
+    "tracked": 947
   },
   "landings": [
     {
@@ -18948,6 +19340,39 @@
     {
       "readers": [
         {
+          "by": "fuzz/Cargo.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "fuzz/fuzz_targets/fuzz_box_step.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "fuzz/Cargo.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "fuzz/fuzz_targets/fuzz_mesh_validate.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "fuzz/Cargo.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "fuzz/fuzz_targets/fuzz_solver_step.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": ".github/workflows/ci.yml",
           "confidence": "config"
         },
@@ -19158,6 +19583,10 @@
     },
     {
       "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
         {
           "by": "packages/bench/plants.js",
           "call": "literal",
@@ -20969,35 +21398,35 @@
       "private": true,
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "name": "@si-rpg-engine/frame",
       "path": "packages/frame/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "name": "@si-rpg-engine/host",
       "path": "packages/host/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "name": "@si-rpg-engine/load",
       "path": "packages/load/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "name": "@si-rpg-engine/tick",
       "path": "packages/tick/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "name": "site",
@@ -21085,7 +21514,7 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 51,
+  "testFiles": 52,
   "unassigned": [
     {
       "exports": [

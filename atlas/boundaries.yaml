@@ -3,6 +3,9 @@ boundaries:
   - name: solver
     globs: [solver/**]
     role: code
+  - name: fuzz
+    globs: [fuzz/**]
+    role: test
   - name: tick
     globs: [packages/tick/**]
     role: code
