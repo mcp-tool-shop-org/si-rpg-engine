@@ -5091,7 +5091,7 @@
           "path": "packages/frame/hash.js"
         },
         {
-          "hash": "8e955f683b9ce9e325d6477f681936b6950746fc8098e94a4aab83a09b598d2a",
+          "hash": "6bca2f39e005a428cd4b180e9be89296cd7d9bb17b3c271b113993915144df91",
           "path": "packages/frame/package.json"
         },
         {
@@ -9473,7 +9473,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "8c2aa94b30952cb5369ddbb17f5dc8f29e9188301d27bc63044247f2aea2d63e",
+          "hash": "bb1e7c0857822633b8c1e9c040ba4f15a61847b1a5e0eb0948c9d422c75155bd",
           "path": "packages/host/package.json"
         },
         {
@@ -9703,7 +9703,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "75a9259643f02ee8307dc8661c36d2c00ad12d87323d4c92cf3f556977c75e07",
+          "hash": "0a5853dd5ff107e56cf8f6f5bdf54283d3b2eff3b4a88ba161f2c3bf73ee3226",
           "path": "packages/load/package.json"
         },
         {
@@ -11654,7 +11654,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "3062691f6fa1962ffe8c568981e3fbe6bed02576f811d83b916f4c942c24e7c4",
+          "hash": "119eab056bafeb965ed627806e9bab3e026f5a784aaa30f3ff23806882b2dc7f",
           "path": "CHANGELOG.md"
         },
         {
@@ -11710,11 +11710,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "0a005412891313a90aa5d72d8e5182bab132964145e95defb3069801e5956c3b",
+          "hash": "2a27a80f618b872d16964035ca281200e237e5f72a7da2cfbc991dd5702311e0",
           "path": "package-lock.json"
         },
         {
-          "hash": "cd00911a434aec44ca2c8d75558d7a23a977334835d2693d4b080ab45f568087",
+          "hash": "f7bafdf1fb3c2d65ecd5246cf2db2e9750a004aaf8d9dd75ea36452ea303d3e6",
           "path": "package.json"
         },
         {
@@ -13894,7 +13894,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "22c19752e2a1fb231244db1d92cceb237b759e8b51d5fb16ee79920662729cf1",
+          "hash": "84ada0d94def6927e5339c6f00e95886d0331563d9e356f85cb9f1c4c0a8e256",
           "path": "packages/tick/package.json"
         },
         {
@@ -15311,7 +15311,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "77bb4ec0696c39c7eb1003272e21447aaa8ea536ac44ccf8fd2b33be64a45d49",
+          "hash": "37d99e5c1a6e04bad019ebfa70bd9243dacca44f1950becaca29a78b97b089c8",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -16752,9 +16752,22 @@
           "dir": "",
           "job": "attest",
           "programs": [
+            "awk",
+            "cat",
+            "grep",
+            "printf"
+          ],
+          "step": "Extract release notes from CHANGELOG.md"
+        },
+        {
+          "dir": "",
+          "job": "attest",
+          "programs": [
+            "1",
+            "echo",
             "gh"
           ],
-          "step": "Upload attested artifacts to GitHub Release"
+          "step": "Create draft GitHub Release with attested artifacts"
         }
       ],
       "elsewhere": [],
@@ -16767,12 +16780,12 @@
           ],
           "pushes": false,
           "sends": [
-            "assets:file:release-artifacts/*",
-            "assets:files"
+            "releases"
           ],
           "stages": [],
           "when": {
-            "event": "release"
+            "event": "push",
+            "tags": true
           }
         }
       ],
@@ -16796,13 +16809,13 @@
             {
               "ranges": [
                 {
-                  "from": "24",
-                  "range": ">=24.0.0 <25.0.0-0"
+                  "from": "26.14.0",
+                  "range": "26.14.0"
                 }
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "24"
+              "version": "26.14.0"
             }
           ]
         },
@@ -16825,6 +16838,10 @@
       ],
       "landings": [],
       "mentions": [
+        {
+          "job": "attest",
+          "path": "CHANGELOG.md"
+        },
         {
           "job": "npm",
           "path": "package.json"
@@ -16878,9 +16895,9 @@
       "stages": [],
       "triggers": [
         {
-          "event": "release",
-          "types": [
-            "published"
+          "event": "push",
+          "tags": [
+            "v*"
           ]
         },
         {
@@ -17995,7 +18012,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "b90dd105d382440885d695dc591324fe02c7854a",
+    "commit": "299e0ead4a8ca4b1edc97a60b69c103bb6edd697",
     "tracked": 947
   },
   "landings": [
@@ -18124,6 +18141,16 @@
           ]
         }
       ]
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "CHANGELOG.md",
+      "writers": []
     },
     {
       "readers": [
@@ -21398,35 +21425,35 @@
       "private": true,
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.4.1"
+      "version": "0.4.2"
     },
     {
       "name": "@si-rpg-engine/frame",
       "path": "packages/frame/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "0.4.1"
+      "version": "0.4.2"
     },
     {
       "name": "@si-rpg-engine/host",
       "path": "packages/host/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "0.4.1"
+      "version": "0.4.2"
     },
     {
       "name": "@si-rpg-engine/load",
       "path": "packages/load/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "0.4.1"
+      "version": "0.4.2"
     },
     {
       "name": "@si-rpg-engine/tick",
       "path": "packages/tick/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "0.4.1"
+      "version": "0.4.2"
     },
     {
       "name": "site",

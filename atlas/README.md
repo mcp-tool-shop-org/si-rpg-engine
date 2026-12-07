@@ -1,6 +1,6 @@
 # si-rpg-engine: how it works
 
-Mapped at 2026-12-07 from commit b90dd10 by Atlas 1.28.0.
+Mapped at 2026-12-07 from commit 299e0ea by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,15 +8,18 @@ Deterministic 3D RPG tick: the model proposes, a checker admits, and the host dr
 
 18 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (141), Rust (10), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 9 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).
 
-## What changed since 2026-12-07 (6d5f704)
+## What changed since 2026-12-07 (b90dd10)
 
-Nothing structural changed since 2026-12-07; 1 file changed content.
+- Release now also starts when a tag matching `v*` is pushed.
+- Release no longer starts when a release is published.
+- CHANGELOG.md is now read by .github/workflows/release.yml.
+- 8 files changed content, across 6 parts.
 
 ## What comes in
 
 1. **CI.** On a pull request touching 14 paths; on a push to main touching 14 paths; or by hand. Runs harness/binding.test.js, harness/bundle.mjs, harness/bundle.test.js and 56 more; checks fixtures/golden-arith.txt, fixtures/golden.txt, harness/arith.mjs and 105 more.
 2. **Corpus.** On a schedule (`17 6 * * 1`), Monday at 06:17 UTC; or by hand. Runs harness/corpus.mjs and solver/build.mjs.
-3. **Release.** When a release is published; or by hand. Runs solver/build.mjs, tools/publish-release.sh and tools/stage-release.mjs.
+3. **Release.** When a tag matching `v*` is pushed; or by hand. Runs solver/build.mjs, tools/publish-release.sh and tools/stage-release.mjs.
 4. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 5. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`53 22 * * 4`), Thursday at 22:53 UTC; or by hand. Runs no file this map can see.
 6. **propose** (a command of a private package, which nothing ships). Runs packages/propose/bin/propose.js.
@@ -96,7 +99,7 @@ CI writes only to solver/dist/, which is not tracked.
 
 **Corpus** runs harness/corpus.mjs and solver/build.mjs, reaches frame, load and tick, writes to fixtures/sweep/verdicts.json and to solver/dist/, which is not tracked, runs git, and opens an issue when it fails.
 
-**Release** runs solver/build.mjs, tools/publish-release.sh and tools/stage-release.mjs, writes to .release and solver/dist/, which are not tracked, and uploads release-artifacts/* and files named at run time to the release on a release event.
+**Release** runs solver/build.mjs, tools/publish-release.sh and tools/stage-release.mjs, writes to .release and solver/dist/, which are not tracked, and creates a GitHub release on a tag push.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 

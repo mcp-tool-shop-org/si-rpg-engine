@@ -109,24 +109,46 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 1,
+      "changed": 8,
       "moved": 0,
-      "parts": 1,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "Release now also starts when a tag matching `v*` is pushed.",
+        "subjects": [
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release no longer starts when a release is published.",
+        "subjects": [
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "CHANGELOG.md is now read by .github/workflows/release.yml.",
+        "subjects": [
+          "CHANGELOG.md",
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-07; 1 file changed content.",
+        "sentence": "8 files changed content, across 6 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "6d5f7044e1819f4b6868d75e1766d7e622c99181",
-      "generatedAt": "2026-12-07T18:10:53.304Z"
+      "commit": "b90dd105d382440885d695dc591324fe02c7854a",
+      "generatedAt": "2026-12-07T18:13:29.740Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -211,8 +233,8 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 20 source files reach 10 revisions and the floor had fallen; it rises back to 10 when 25 do."
   ],
   "changesTogetherWithTests": 2,
-  "commit": "b90dd105d382440885d695dc591324fe02c7854a",
-  "defaultBranch": "main",
+  "commit": "299e0ead4a8ca4b1edc97a60b69c103bb6edd697",
+  "defaultBranch": "dispatch-t7c-rewrite",
   "derived": "18 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (141), Rust (10), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 9 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).",
   "doors": [
     {
@@ -462,11 +484,11 @@
       "runsCount": 3,
       "runsMore": 0,
       "sends": [
-        "uploads release-artifacts/* and files named at run time to the release on a release event"
+        "creates a GitHub release on a tag push"
       ],
       "stages": [],
       "triggers": [
-        "when a release is published",
+        "when a tag matching `v*` is pushed",
         "or by hand"
       ],
       "untracked": ".release and solver/dist/, which are not tracked"
@@ -1145,7 +1167,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-07T18:13:29.740Z",
+  "generatedAt": "2026-12-07T19:22:21.100Z",
   "limits": [
     "19 imports could not be resolved: `harness/bundle.test.js` imports `../solver/dist/solver.mjs`, which a build generates; `harness/caps.test.js` imports `../solver/dist/solver.mjs`, which a build generates; `harness/corpus.mjs` imports `../solver/dist/solver.mjs`, which a build generates; and 16 more.",
     "2 writes and 7 reads use paths built at run time and are not named here.",
@@ -1182,7 +1204,7 @@
   },
   "parts": 18,
   "readers": [],
-  "repo": "mcp-tool-shop-org/si-rpg-engine",
+  "repo": "si-rpg-engine",
   "sequences": [
     {
       "entry": "makeBundle",

@@ -1,6 +1,6 @@
 {
   "name": "@si-rpg-engine/frame",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "The fingerprint for SI RPG Engine: the frame types and the hash two machines compare.",
   "type": "module",
   "license": "MIT",
