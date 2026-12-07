@@ -1,6 +1,6 @@
 # si-rpg-engine: how it works
 
-Mapped at 2026-12-07 from commit 6d5f704 by Atlas 1.28.0.
+Mapped at 2026-12-07 from commit b90dd10 by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,19 +8,9 @@ Deterministic 3D RPG tick: the model proposes, a checker admits, and the host dr
 
 18 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (141), Rust (10), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 9 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).
 
-## What changed since 2026-12-05 (b8e150f)
+## What changed since 2026-12-07 (6d5f704)
 
-- fuzz now imports solver.
-- CI's pull request trigger now also names `fuzz/**`.
-- CI's push trigger now also names `fuzz/**`.
-- CI now also runs solver/tests/.
-- And 4 more changes to doors.
-- fuzz/fuzz_targets/fuzz_box_step.rs is now read by fuzz/Cargo.toml.
-- fuzz/fuzz_targets/fuzz_mesh_validate.rs is now read by fuzz/Cargo.toml.
-- fuzz/fuzz_targets/fuzz_solver_step.rs is now read by fuzz/Cargo.toml.
-- And 1 more new writer or reader of a place.
-- fuzz is a new part, drawn from `fuzz/**`.
-- 7 files added and 16 changed content, across 9 parts.
+Nothing structural changed since 2026-12-07; 1 file changed content.
 
 ## What comes in
 
