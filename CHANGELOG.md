@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-07
+
+Supply-chain hardening, Rust vulnerability remediation, fuzzing harnesses, and release provenance attestation.
+
+### Added
+
+- **Rust fuzzing harnesses and seed-corpus tests.** Standalone `fuzz/` workspace (`cargo-fuzz` / `libfuzzer_sys::fuzz_target!`) with three targets (`fuzz_solver_step`, `fuzz_mesh_validate`, `fuzz_box_step`) exercising `si-solver`'s load/step determinism, trimesh refusal, and box-step invariants, paired with deterministic adversarial and randomized seed-corpus integration tests in `solver/tests/fuzz_corpus.rs` executed by `cargo test --release --locked`.
+- **Automated security updates.** `.github/dependabot.yml` configured with `open-pull-requests-limit: 0` (security-updates-only) across `github-actions`, `cargo` (`/solver`), and `npm` (`/` and `/site`).
+- **Signed release provenance.** `.github/workflows/release.yml` packs the staged npm tarballs, `si-solver-0.4.1.wasm`, and `checksums-0.4.1.txt`, attests them with SHA-pinned `actions/attest-build-provenance`, and uploads the `.sigstore.json` bundle and artifacts to the GitHub Release.
+
+### Changed
+
+- **Least-privilege tokens and SHA-pinned dependencies across all workflows.** Enforced top-level `permissions: {}` with minimal job-level scopes on `ci.yml`, `corpus.yml`, `pages.yml`, and `release.yml`; pinned every GitHub Action to verified 40-char commit SHAs; pinned `jsvu` in `ci.yml` to commit SHA `df6f0a46a7a111838bf30e67cba4670e1a0a857f` (`v3.0.5`); and switched `release.yml` to Node 24 LTS (bundling `npm >= 11.21.0`) to eliminate unpinned `npm install -g`.
+- **Solver crate exports `rlib` alongside `cdylib`.** Re-exported `rapier_law`'s C ABI entrypoints at the crate root of `solver/src/lib.rs` so integration tests and fuzz targets link directly without modifying the law. The product golden stays `69a671f962665563` and the arithmetic golden stays `0d38671370d12d1e`. The Linux digest moves to `e2cd413f2b8d26f395859c5592a5b2e9ac120e20cf1610de39ad95f8331b98b8`.
+
+### Fixed
+
+- **Resolved all 9 `heapless` RustSec advisories (`RUSTSEC-2026-0574` through `RUSTSEC-2026-0582`).** Pinned `rstar` via `[patch.crates-io]` to official `georust/rstar` commit `d2fdf356570eb56b4d4614c3e285030a79f74b9f` (PR #249, `rstar 0.13.0` on `heapless ^0.9`), upgrading `heapless` from `0.8.0` to `0.9.4` in `solver/Cargo.lock` with zero advisories under `cargo audit` and OSV.
+
+### Golden hashes at this release
+
+| Harness | Hash |
+|---|---|
+| `harness/sim.mjs` (product) | `69a671f962665563` |
+| `harness/arith.mjs` (arithmetic contract) | `0d38671370d12d1e` |
+| `fixtures/solver.sha256` (Linux binary) | `e2cd413f2b8d26f395859c5592a5b2e9ac120e20cf1610de39ad95f8331b98b8` |
+
 ## [0.4.0] - 2026-09-30
 
 The first publish of the four packages. `v0.3.0` remains the 27 September release.
@@ -154,7 +181,8 @@ The first release. Version numbers before 0.1.0 were internal slice counters and
 | `harness/arith.mjs` (arithmetic contract) | `0d38671370d12d1e` |
 | `fixtures/solver.sha256` (Linux binary) | `ede99ea1e51ec3ca12afa407764a66acf98eda3d7c36ac70397a6105c76fb5f0` |
 
-[Unreleased]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mcp-tool-shop-org/si-rpg-engine/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mcp-tool-shop-org/si-rpg-engine/releases/tag/v0.2.0

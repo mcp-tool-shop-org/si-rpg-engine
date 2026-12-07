@@ -5,7 +5,7 @@ edition = "2021"
 publish = false
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [profile.release]
 opt-level = 3
@@ -19,3 +19,9 @@ rapier3d-f64 = { version = "0.36.0", features = ["enhanced-determinism"] }
 # The allocator std links on wasm32, at std 1.98.1's version, given a fixed
 # arena instead of memory.grow. See src/arena.rs.
 dlmalloc = { version = "=0.2.13", default-features = false }
+
+# Upstream parry3d-f64 0.31.1 requires rstar ^0.13.0, whose crates.io 0.13.x
+# releases depend on heapless ^0.8 (RUSTSEC-2026-0574..0582). Pin official
+# georust/rstar at the PR #249 merge commit (version 0.13.0 on heapless ^0.9 -> 0.9.4).
+[patch.crates-io]
+rstar = { git = "https://github.com/georust/rstar.git", rev = "d2fdf356570eb56b4d4614c3e285030a79f74b9f" }

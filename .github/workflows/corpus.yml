@@ -27,7 +27,7 @@
 # place of the old ones; a slice that only moves the binary need not.
 #
 # Standards compliance (0 missing, 1 partial, 2 present, 3 exemplary):
-# - PIN_PER_STEP 2: node 22, Rust 1.98.1, the solver's Linux digest (build --check refuses any other before a bundle replays or a world is swept), the actions by major tag, and the sweep's budget and its record of verdicts, both committed; ubuntu-latest cannot be pinned by digest, so the job prints ImageOS and ImageVersion, the drift it exists to catch. Remediation still open: pin the actions by commit SHA, owner coordinator; T6 did not take it, since its dispatch does not name it.
+# - PIN_PER_STEP 3: node 22, Rust 1.98.1, the solver's Linux digest (build --check refuses any other before a bundle replays or a world is swept), all actions pinned by 40-char commit SHA, and the sweep's budget and its record of verdicts, both committed; ubuntu-latest cannot be pinned by digest, so the job prints ImageOS and ImageVersion, the drift it exists to catch.
 # - ANDON_AUTHORITY 3: any failing bundle, fixture, capture, restore point, or sweep verdict fails the job and opens an issue, and every failure writes a bundle; the replay step has its own timeout inside the job's, so a run over budget fails that step and the issue still opens (a job timeout cancels, and skips failure() steps); build --check halts on a moved digest first; harness/bundle.test.js proves a planted failure goes red and its bundle reproduces it, and harness/sweep.test.js that a record planted with a moved verdict goes red with the findings bundled.
 # - NAMED_COMPENSATORS 2: its one irreversible action, opening an issue, has the undo and owner in the table below; it never pushes, so nothing else needs undoing.
 # - DECOMPOSE_BY_SECRETS 2: the bundle format and its replay are packages/tick/bundle.js, which the replay command shares; where failures write and the test hooks are harness/bundle.mjs; the sweep is packages/load/sweep.js, which load world shares; what the corpus replays and sweeps, and the comparison with the record, are harness/corpus.mjs; the record is fixtures/sweep/verdicts.json; the schedule and the issue are this file; the engine is not touched.
@@ -48,9 +48,7 @@ on:
     - cron: "17 6 * * 1"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  issues: write
+permissions: {}
 
 concurrency:
   group: corpus-${{ github.ref }}
@@ -60,19 +58,22 @@ jobs:
   corpus:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
       - name: Install dev dependencies
         run: npm ci
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: "1.98.1"
           targets: wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: solver
       - name: Rebuild the solver and check its digest
@@ -97,7 +98,7 @@ jobs:
         run: node harness/corpus.mjs --write "$RUNNER_TEMP/fresh-corpus"
       - name: Upload the fresh corpus
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fresh-corpus
           path: ${{ runner.temp }}/fresh-corpus/
@@ -105,7 +106,7 @@ jobs:
           retention-days: 14
       - name: Upload the failing bundles
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bundles
           path: ${{ runner.temp }}/bundles/
