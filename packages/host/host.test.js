@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { blendBody, canvasToWorld, fit, groundTarget, projectionAxes, projectedOutline, projectedSpan, worldToCanvas } from './view.js';
 import { createSession, startPump } from './session.js';
+import { createMemory } from '../tick/memory.js';
+import { loadIntentRules } from '../tick/predicates.js';
+import { createTick } from '../tick/tick.js';
+import { createWorld } from '../tick/world.js';
 import { loadScene } from '../tick/scene.js';
 import { createHostServer } from './server.js';
 
@@ -210,4 +214,15 @@ test('the door tick is sticky: a frame drawn late still names the tick the sim r
     session.advance();
   }
   assert.equal(session.frameRecord(session.frame()).door, first, 'a later frame still reports the first tick');
+});
+
+test('a host session includes the scene mesh in the same initial frame as a direct tick', () => {
+  const loaded = loadScene('worlds/crate-and-door.json');
+  assert.ok(loaded.ok);
+  const scene = { ...loaded.scene, mesh: { positions: [0, 0, 0, 0, 0, 1, 1, 0, 0], indices: [0, 1, 2] } };
+  const catalog = loadIntentRules();
+  const tick = createTick({ seed: scene.seed, world: createWorld(scene, 'reference'), rules: catalog.rules,
+    retired: catalog.retired, memory: createMemory() });
+  assert.equal(createSession(scene, 'reference').frame().hash, tick.frame().hash);
+  assert.notEqual(createSession(loaded.scene, 'reference').frame().hash, tick.frame().hash);
 });

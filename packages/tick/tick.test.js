@@ -216,6 +216,40 @@ test('the host boundary: frames are frozen, carry no proposal, and a host has no
   assert.deepEqual(Object.keys(t).sort(), ['advance', 'attach', 'frame', 'idle', 'log', 'submit'], 'no method reads a proposal or writes geometry');
 });
 
+test('drafts survive transfer before and after commit and disappear on rollback', () => {
+  const make = () => {
+    const world = createWorld(fixtureWorld(), 'reference');
+    const tick = createRestorableTick({ seed: FIXTURE_SEED, world, rules: loadIntentRules().rules, memory: createMemory() });
+    return { world, tick };
+  };
+  const { world, tick } = make();
+  const before = tick.save();
+  assert.ok(tick.submit({ kind: 'body', id: 'new', x: 3, y: 2, z: 0, hx: 0.1, hy: 0.2, hz: 0.3 }).admitted);
+  const pending = tick.save();
+  tick.advance();
+  const committed = tick.save();
+  tick.restore(before);
+  assert.equal(world.body('new'), undefined);
+  assert.deepEqual(tick.save(), before);
+  const copy = make();
+  copy.tick.restore(pending);
+  assert.equal(copy.tick.frame().bodies.length, 1);
+  assert.equal(copy.world.body('new')?.hz, 0.3);
+  copy.tick.advance();
+  assert.deepEqual(copy.tick.frame(), committed.frame);
+  tick.restore(committed);
+  tick.advance();
+  copy.tick.advance();
+  assert.deepEqual(tick.frame(), copy.tick.frame());
+  const current = tick.save();
+  for (const changes of [{ id: 'walker' }, { hx: 0 }, { hz: Infinity }, { hy: 0.5 }]) {
+    const invalid = structuredClone(committed);
+    Object.assign(invalid.world.bodies[1], changes);
+    assert.throws(() => tick.restore(invalid), /restore refused/);
+    assert.deepEqual(tick.save(), current);
+  }
+});
+
 test('save and restore are on the tick its maker asks for, never on the one a host is handed', () => {
   const restorable = createRestorableTick({ seed: FIXTURE_SEED, world: createWorld(fixtureWorld()), rules: loadIntentRules().rules, memory: createMemory() });
   assert.deepEqual(Object.keys(restorable).sort(), ['advance', 'attach', 'frame', 'idle', 'log', 'restore', 'save', 'submit']);
