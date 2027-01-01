@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// play: an intent log in, committed frames out. Runs from the repository root
-// so the intent rules load from their literal path.
+// play: an intent log in, committed frames out.
 //
 //   play <proposals.json> [--seed N] [--log out.json]
 //
@@ -9,9 +8,7 @@
 // refuses any other stale hash.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { chdir } from 'node:process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { useCliCatalog } from '../../tool/catalog.js';
 import { createTick, settle } from '../tick.js';
 import { createWorld } from '../world.js';
 import { createMemory } from '../memory.js';
@@ -21,8 +18,7 @@ import { guard } from '../../tool/guard.js';
 
 guard('play <proposals.json> [--seed N] [--log out.json]');
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-chdir(root);
+useCliCatalog();
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith('--'));

@@ -8,6 +8,36 @@ import { stageRelease } from './stage-release.mjs';
 
 const root = join(import.meta.dirname, '..');
 
+test('staged play, replay and load share the caller directory and preserve installed data', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'si cli '));
+  const install = join(dir, 'node_modules', '@si-rpg-engine');
+  try {
+    stageRelease(root, install);
+    /** @param {string} pkg @param {string} cmd @param {string[]} args */
+    function run(pkg, cmd, args) {
+      const entry = join(install, pkg, 'packages', pkg, 'bin', cmd + '.js');
+      return spawnSync(process.execPath, [entry, ...args], { cwd: dir, encoding: 'utf8' });
+    }
+    writeFileSync(join(dir, 'moves.json'), '[]');
+    const play = run('tick', 'play', ['moves.json', '--log', 'my log.json']);
+    assert.equal(play.status, 0, play.stderr);
+    assert.ok(existsSync(join(dir, 'my log.json')));
+    const replay = run('tick', 'replay', ['my log.json']);
+    assert.equal(replay.status, 0, replay.stderr);
+    const index = join('predicates', 'intents', 'index.json');
+    const original = readFileSync(join(install, 'load', index), 'utf8');
+    const retired = run('load', 'load', ['retire', 'move']);
+    assert.equal(retired.status, 0, retired.stderr);
+    assert.equal(readFileSync(join(install, 'load', index), 'utf8'), original);
+    assert.ok(JSON.parse(readFileSync(join(dir, '.si-rpg-engine', index), 'utf8')).retired.includes('move'));
+    writeFileSync(join(dir, 'moves.json'), JSON.stringify([{ kind: 'intent', actor: 'walker', verb: 'move', target: { x: 2, z: 0 }, frameHash: '@drawn' }]));
+    const refused = run('tick', 'play', ['moves.json']);
+    assert.match(refused.stderr, /retired verb: move/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the four package versions match the root', () => {
   const rootVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
   for (const name of ['frame', 'tick', 'host', 'load']) {

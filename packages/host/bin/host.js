@@ -8,9 +8,7 @@
 // Bind is loopback only. --log writes when the goal is first reached, and again on exit.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { chdir } from 'node:process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { catalogPath, useCliCatalog } from '../../tool/catalog.js';
 import { createSession, startPump } from '../session.js';
 import { createHostServer } from '../server.js';
 import { loadScene } from '../../tick/scene.js';
@@ -19,8 +17,7 @@ import { guard } from '../../tool/guard.js';
 
 guard('host [--world <world.json>] [--port N] [--log out.json]');
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-chdir(root);
+useCliCatalog();
 
 const args = process.argv.slice(2);
 const portIndex = args.indexOf('--port');
@@ -38,7 +35,7 @@ if (sceneIndex >= 0) {
     process.exit(1);
   }
   scene = loaded.scene;
-  const index = JSON.parse(readFileSync('worlds/index.json', 'utf8'));
+  const index = JSON.parse(readFileSync(catalogPath('worlds/index.json'), 'utf8'));
   const reason = indexReason(scene, index);
   if (reason) {
     process.stderr.write(reason + '\n');

@@ -2,6 +2,7 @@
 // This module imports the tick. The tick does not import it.
 
 import { readFileSync } from 'node:fs';
+import { catalogPath } from '../tool/catalog.js';
 import { createTick, settle } from '../tick/tick.js';
 import { createWorld } from '../tick/world.js';
 import { createMemory } from '../tick/memory.js';
@@ -29,13 +30,13 @@ import { createMemory } from '../tick/memory.js';
 
 /** Reads predicates/hazards/index.json by its literal path. */
 export function loadHazards() {
-  const index = JSON.parse(readFileSync('predicates/hazards/index.json', 'utf8'));
+  const index = JSON.parse(readFileSync(catalogPath('predicates/hazards/index.json'), 'utf8'));
   /** @type {HazardScenario[]} */
   const scenarios = [];
   for (const entry of index.scenarios) {
     const file = typeof entry === 'string' ? entry : entry.file;
     const effect = typeof entry === 'string' ? 'drive' : entry.effect;
-    const scenario = JSON.parse(readFileSync('predicates/hazards/' + file, 'utf8'));
+    const scenario = JSON.parse(readFileSync(catalogPath('predicates/hazards/' + file), 'utf8'));
     scenario.effect = effect;
     scenarios.push(scenario);
   }

@@ -17,6 +17,21 @@
         "harness",
         "host",
         "load",
+        "propose",
+        "tick"
+      ],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "cli-support",
+      "partLabel": "cli-support"
+    },
+    {
+      "doors": 14,
+      "importedBy": [
+        "bench",
+        "harness",
+        "host",
+        "load",
         "propose"
       ],
       "importedByTests": [],
@@ -83,16 +98,6 @@
       "partLabel": "propose"
     },
     {
-      "doors": 4,
-      "importedBy": [],
-      "importedByTests": [
-        "harness"
-      ],
-      "kind": "part",
-      "name": "host",
-      "partLabel": "host"
-    },
-    {
       "kind": "place",
       "readers": [
         "harness",
@@ -109,9 +114,9 @@
     "fileCounts": {
       "added": 1,
       "assigned": 0,
-      "changed": 6,
+      "changed": 13,
       "moved": 0,
-      "parts": 3,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
@@ -231,13 +236,13 @@
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 6 changed content, across 3 parts.",
+        "sentence": "1 file added and 13 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "299e0ead4a8ca4b1edc97a60b69c103bb6edd697",
-      "generatedAt": "2026-12-07T19:22:21.100Z"
+      "commit": "f6a78553fa7278b8337fec90ca802fae13cfed46",
+      "generatedAt": "2027-01-01T04:38:48.531Z"
     },
     "unchanged": false
   },
@@ -288,21 +293,6 @@
       "shared": 9
     },
     {
-      "a": "packages/load/load.test.js",
-      "b": "packages/load/suite.js",
-      "either": 6,
-      "partLabels": [
-        "load",
-        "load"
-      ],
-      "parts": [
-        "load",
-        "load"
-      ],
-      "relation": "inside",
-      "shared": 4
-    },
-    {
       "a": "packages/bench/bench.js",
       "b": "packages/bench/neutral.test.js",
       "either": 8,
@@ -316,6 +306,21 @@
       ],
       "relation": "inside",
       "shared": 5
+    },
+    {
+      "a": "packages/propose/bin/propose.js",
+      "b": "packages/propose/propose.test.js",
+      "either": 18,
+      "partLabels": [
+        "propose",
+        "propose"
+      ],
+      "parts": [
+        "propose",
+        "propose"
+      ],
+      "relation": "inside",
+      "shared": 11
     }
   ],
   "changesTogetherNote": [
@@ -324,9 +329,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 20 source files reach 10 revisions and the floor had fallen; it rises back to 10 when 25 do."
   ],
   "changesTogetherWithTests": 2,
-  "commit": "36112a5ddbcd3e8a452b998ca087de3b6e9d53af",
+  "commit": "b406b15be4d73c2753cc26cfa4981ef341d5e58b",
   "defaultBranch": "main",
-  "derived": "19 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (142), Rust (10), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 10 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).",
+  "derived": "20 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (143), Rust (10), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 11 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).",
   "doors": [
     {
       "checks": [
@@ -364,7 +369,7 @@
         "tools/verdicts.js"
       ],
       "checksCount": 32,
-      "checksMore": 105,
+      "checksMore": 106,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
       "landings": [],
@@ -378,6 +383,11 @@
           "boundary": "bench",
           "depth": 0,
           "files": 30
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 0,
+          "files": 2
         },
         {
           "boundary": "fixtures",
@@ -537,7 +547,7 @@
         "tools/verdicts.js"
       ],
       "checksCount": 33,
-      "checksMore": 106,
+      "checksMore": 107,
       "file": ".github/workflows/release.yml",
       "id": ".github/workflows/release.yml",
       "landings": [],
@@ -551,6 +561,11 @@
           "boundary": "bench",
           "depth": 0,
           "files": 30
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 0,
+          "files": 2
         },
         {
           "boundary": "frame",
@@ -695,6 +710,11 @@
           "files": 18
         },
         {
+          "boundary": "cli-support",
+          "depth": 2,
+          "files": 1
+        },
+        {
           "boundary": "frame",
           "depth": 2,
           "files": 2
@@ -783,6 +803,11 @@
           "files": 7
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
+        },
+        {
           "boundary": "tick",
           "depth": 1,
           "files": 14
@@ -832,6 +857,11 @@
           "files": 13
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 1
+        },
+        {
           "boundary": "solver",
           "depth": 2,
           "files": 2
@@ -872,6 +902,11 @@
           "files": 3
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
+        },
+        {
           "boundary": "tick",
           "depth": 1,
           "files": 14
@@ -907,6 +942,11 @@
           "boundary": "host",
           "depth": 0,
           "files": 3
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
         },
         {
           "boundary": "tick",
@@ -950,6 +990,11 @@
           "files": 6
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
+        },
+        {
           "boundary": "tick",
           "depth": 1,
           "files": 18
@@ -988,6 +1033,11 @@
           "boundary": "load",
           "depth": 0,
           "files": 6
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
         },
         {
           "boundary": "tick",
@@ -1031,6 +1081,11 @@
           "files": 6
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 1
+        },
+        {
           "boundary": "frame",
           "depth": 1,
           "files": 1
@@ -1051,6 +1106,162 @@
       "stages": [],
       "triggers": [],
       "unshipped": true
+    },
+    {
+      "builtFrom": "the repository root",
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "package.json",
+      "id": "package.json#play",
+      "kind": "command",
+      "landings": [],
+      "name": "play",
+      "privatePackage": true,
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "tick",
+          "depth": 0,
+          "files": 13
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
+        },
+        {
+          "boundary": "frame",
+          "depth": 2,
+          "files": 2
+        }
+      ],
+      "runs": [
+        "packages/tick/bin/play.js"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": [],
+      "unshipped": true
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "packages/tick/package.json",
+      "id": "packages/tick/package.json#play",
+      "kind": "command",
+      "landings": [],
+      "name": "play",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "tick",
+          "depth": 0,
+          "files": 13
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
+        },
+        {
+          "boundary": "frame",
+          "depth": 2,
+          "files": 2
+        }
+      ],
+      "runs": [
+        "packages/tick/bin/play.js"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
+    },
+    {
+      "builtFrom": "the repository root",
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "package.json",
+      "id": "package.json#replay",
+      "kind": "command",
+      "landings": [],
+      "name": "replay",
+      "privatePackage": true,
+      "programs": [
+        "git"
+      ],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "tick",
+          "depth": 0,
+          "files": 19
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
+        },
+        {
+          "boundary": "frame",
+          "depth": 3,
+          "files": 2
+        }
+      ],
+      "runs": [
+        "packages/tick/bin/replay.js"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": [],
+      "unshipped": true
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "packages/tick/package.json",
+      "id": "packages/tick/package.json#replay",
+      "kind": "command",
+      "landings": [],
+      "name": "replay",
+      "programs": [
+        "git"
+      ],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "tick",
+          "depth": 0,
+          "files": 19
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
+        },
+        {
+          "boundary": "frame",
+          "depth": 3,
+          "files": 2
+        }
+      ],
+      "runs": [
+        "packages/tick/bin/replay.js"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
     },
     {
       "builtFrom": "fuzz",
@@ -1150,142 +1361,6 @@
       "stages": [],
       "triggers": [],
       "unshipped": true
-    },
-    {
-      "builtFrom": "the repository root",
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": "package.json",
-      "id": "package.json#play",
-      "kind": "command",
-      "landings": [],
-      "name": "play",
-      "privatePackage": true,
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "tick",
-          "depth": 0,
-          "files": 13
-        },
-        {
-          "boundary": "frame",
-          "depth": 2,
-          "files": 2
-        }
-      ],
-      "runs": [
-        "packages/tick/bin/play.js"
-      ],
-      "runsCount": 1,
-      "runsMore": 0,
-      "sends": [],
-      "stages": [],
-      "triggers": [],
-      "unshipped": true
-    },
-    {
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": "packages/tick/package.json",
-      "id": "packages/tick/package.json#play",
-      "kind": "command",
-      "landings": [],
-      "name": "play",
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "tick",
-          "depth": 0,
-          "files": 13
-        },
-        {
-          "boundary": "frame",
-          "depth": 2,
-          "files": 2
-        }
-      ],
-      "runs": [
-        "packages/tick/bin/play.js"
-      ],
-      "runsCount": 1,
-      "runsMore": 0,
-      "sends": [],
-      "stages": [],
-      "triggers": []
-    },
-    {
-      "builtFrom": "the repository root",
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": "package.json",
-      "id": "package.json#replay",
-      "kind": "command",
-      "landings": [],
-      "name": "replay",
-      "privatePackage": true,
-      "programs": [
-        "git"
-      ],
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "tick",
-          "depth": 0,
-          "files": 19
-        },
-        {
-          "boundary": "frame",
-          "depth": 3,
-          "files": 2
-        }
-      ],
-      "runs": [
-        "packages/tick/bin/replay.js"
-      ],
-      "runsCount": 1,
-      "runsMore": 0,
-      "sends": [],
-      "stages": [],
-      "triggers": [],
-      "unshipped": true
-    },
-    {
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": "packages/tick/package.json",
-      "id": "packages/tick/package.json#replay",
-      "kind": "command",
-      "landings": [],
-      "name": "replay",
-      "programs": [
-        "git"
-      ],
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "tick",
-          "depth": 0,
-          "files": 19
-        },
-        {
-          "boundary": "frame",
-          "depth": 3,
-          "files": 2
-        }
-      ],
-      "runs": [
-        "packages/tick/bin/replay.js"
-      ],
-      "runsCount": 1,
-      "runsMore": 0,
-      "sends": [],
-      "stages": [],
-      "triggers": []
     }
   ],
   "duplicates": [],
@@ -1295,12 +1370,12 @@
     {
       "from": "harness",
       "fromTests": false,
-      "to": "frame"
+      "to": "cli-support"
     },
     {
       "from": "harness",
-      "fromTests": true,
-      "to": "host"
+      "fromTests": false,
+      "to": "frame"
     },
     {
       "from": "harness",
@@ -1313,14 +1388,19 @@
       "to": "tick"
     },
     {
-      "from": "host",
+      "from": "load",
       "fromTests": false,
-      "to": "tick"
+      "to": "cli-support"
     },
     {
       "from": "load",
       "fromTests": false,
       "to": "tick"
+    },
+    {
+      "from": "propose",
+      "fromTests": false,
+      "to": "cli-support"
     },
     {
       "from": "propose",
@@ -1331,6 +1411,11 @@
       "from": "propose",
       "fromTests": false,
       "to": "tick"
+    },
+    {
+      "from": "tick",
+      "fromTests": false,
+      "to": "cli-support"
     },
     {
       "from": "tick",
@@ -1390,24 +1475,25 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-01T04:38:24.049Z",
+  "generatedAt": "2027-01-01T05:11:12.441Z",
   "limits": [
     "19 imports could not be resolved: `harness/bundle.test.js` imports `../solver/dist/solver.mjs`, which a build generates; `harness/caps.test.js` imports `../solver/dist/solver.mjs`, which a build generates; `harness/corpus.mjs` imports `../solver/dist/solver.mjs`, which a build generates; and 16 more.",
     "2 writes and 7 reads use paths built at run time and are not named here.",
     "11 writes go to places this repository does not track, so they are not listed as generated.",
     "37 writes and 83 reads go to a path their caller passes, not to this repository.",
-    "4 writes and 47 reads go to the directory the command is run in, not to this repository.",
+    "6 writes and 58 reads go to the directory the command is run in, not to this repository.",
     "9 writes and 1 read go to a temporary directory or a path their caller passes, not to this repository.",
     "2 writes and 6 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "1 read goes to a temporary directory, not to this repository.",
     "11 commands are built at run time and not followed, 6 of them in tests.",
-    "36 files belong to no part: packages/tool/guard.js, site/astro.config.mjs, site/package-lock.json and 33 more.",
+    "35 files belong to no part: site/astro.config.mjs, site/package-lock.json, site/package.json and 32 more.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
     "beliefs": "beliefs",
     "bench": "bench",
+    "cli-support": "cli-support",
     "docs": "docs",
     "fixtures": "fixtures",
     "frame": "frame",
@@ -1426,7 +1512,7 @@
     "workflows": "workflows",
     "worlds": "worlds"
   },
-  "parts": 19,
+  "parts": 20,
   "readers": [],
   "repo": "mcp-tool-shop-org/si-rpg-engine",
   "sequences": [
@@ -2388,14 +2474,15 @@
   "testFiles": 53,
   "testedBy": {
     "bench": 11,
-    "frame": 17,
+    "cli-support": 21,
+    "frame": 18,
     "host": 3,
     "load": 4,
     "propose": 2,
     "solver": 5,
     "tick": 40
   },
-  "testedCodeParts": 7,
+  "testedCodeParts": 8,
   "unnamedWrites": 2,
   "unread": [
     {

@@ -6,6 +6,9 @@ boundaries:
   - name: fuzz
     globs: [fuzz/**]
     role: test
+  - name: cli-support
+    globs: [packages/tool/**]
+    role: code
   - name: tick
     globs: [packages/tick/**]
     role: code
