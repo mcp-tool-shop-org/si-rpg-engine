@@ -1,5 +1,5 @@
 #!/bin/bash
-# Publishes the staged packages.
+# Publishes the checksummed archives uploaded for attestation.
 # A full release publishes with --tag latest, then dist-tag points latest at
 # that version. A prerelease publishes with --tag next, then dist-tag points
 # next at that version.
@@ -10,17 +10,42 @@ set -euo pipefail
 dry="${DRY_RUN:-false}"
 pre="${RELEASE_PRERELEASE:-false}"
 
+version=$(node -p "require('./package.json').version")
+packages=(frame tick host load)
+archives=()
+# Finish every local check before the first registry call. Checking only
+# the listed sums would miss a tarball omitted from the manifest.
+for name in "${packages[@]}"; do
+  staged=$(node -p "const m = require('./.release/$name/package.json'); m.name + '@' + m.version")
+  if [[ "$staged" != "@si-rpg-engine/$name@$version" ]]; then
+    echo "unexpected staged package $staged" >&2
+    exit 1
+  fi
+  archives+=("si-rpg-engine-$name-$version.tgz")
+done
+(
+  cd release-artifacts
+  manifest="checksums-$version.txt"
+  sha256sum --check --strict "$manifest"
+  for archive in "${archives[@]}"; do
+    checksum=$(sha256sum "$archive")
+    grep -Fxq -- "$checksum" "$manifest" || { echo "missing checksum for $archive" >&2; exit 1; }
+  done
+)
+if [[ "${1:-}" == "--verify-only" ]]; then exit 0; fi
+if (( $# )); then echo "unknown arguments" >&2; exit 2; fi
+
 publish_one() {
-  local dir="$1"
+  local dir="$1" archive="$2"
   local pkg ver view_out view_ec unpublished
   pkg=$(node -p "require('./$dir/package.json').name")
   ver=$(node -p "require('./$dir/package.json').version")
   if [ "$dry" = "true" ]; then
     if [ "$pre" = "true" ]; then
-      npm publish "$dir" --access public --provenance --tag next --dry-run
+      npm publish "$archive" --access public --provenance --tag next --dry-run
       echo "dry-run: npm dist-tag add $pkg@$ver next"
     else
-      npm publish "$dir" --access public --provenance --tag latest --dry-run
+      npm publish "$archive" --access public --provenance --tag latest --dry-run
       echo "dry-run: npm dist-tag add $pkg@$ver latest"
     fi
     return
@@ -44,10 +69,10 @@ publish_one() {
     fi
     if [ "$pre" = "true" ]; then
       echo "publish $pkg@$ver on next"
-      npm publish "$dir" --access public --provenance --tag next
+      npm publish "$archive" --access public --provenance --tag next
     else
       echo "publish $pkg@$ver on latest"
-      npm publish "$dir" --access public --provenance --tag latest
+      npm publish "$archive" --access public --provenance --tag latest
     fi
   fi
   if [ "$pre" = "true" ]; then
@@ -59,7 +84,6 @@ publish_one() {
   fi
 }
 
-publish_one .release/frame
-publish_one .release/tick
-publish_one .release/host
-publish_one .release/load
+for i in "${!packages[@]}"; do
+  publish_one ".release/${packages[i]}" "./release-artifacts/${archives[i]}"
+done
