@@ -1,25 +1,30 @@
 # si-rpg-engine: how it works
 
-Mapped at 2026-12-07 from commit 299e0ea by Atlas 1.28.0.
+Mapped at 2027-01-01 from commit 36112a5 by Atlas 1.28.0.
 
 ## What this is
 
 Deterministic 3D RPG tick: the model proposes, a checker admits, and the host draws committed frames. (written by a person)
 
-18 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (141), Rust (10), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 9 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).
+19 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (142), Rust (10), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 10 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).
 
-## What changed since 2026-12-07 (b90dd10)
+## What changed since 2026-12-07 (299e0ea)
 
-- Release now also starts when a tag matching `v*` is pushed.
-- Release no longer starts when a release is published.
-- CHANGELOG.md is now read by .github/workflows/release.yml.
-- 8 files changed content, across 6 parts.
+- CI's pull request trigger no longer names `.github/workflows/ci.yml`, `atlas/**`, `codecov.yml`, `fixtures/**`, `fuzz/**`, `harness/**`, `package-lock.json`, `package.json`, `packages/**`, `predicates/**`, `solver/**`, `tools/**`, `tsconfig.json` and `worlds/**`.
+- CI now also runs tools/verify-archives.test.mjs.
+- Release now also runs harness/binding.test.js, harness/bundle.test.js, harness/caps.test.js and 51 more.
+- And 1 more change to a door.
+- package.json is now also read by tools/publish-release.sh and tools/verify-archives.test.mjs.
+- tools/publish-release.sh is now read by tools/verify-archives.test.mjs.
+- tsconfig.json is now also read by .github/workflows/release.yml.
+- release-tests is a new part, drawn from `tools/*.test.mjs`.
+- 1 file added and 6 changed content, across 3 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request touching 14 paths; on a push to main touching 14 paths; or by hand. Runs harness/binding.test.js, harness/bundle.mjs, harness/bundle.test.js and 56 more; checks fixtures/golden-arith.txt, fixtures/golden.txt, harness/arith.mjs and 105 more.
-2. **Corpus.** On a schedule (`17 6 * * 1`), Monday at 06:17 UTC; or by hand. Runs harness/corpus.mjs and solver/build.mjs.
-3. **Release.** When a tag matching `v*` is pushed; or by hand. Runs solver/build.mjs, tools/publish-release.sh and tools/stage-release.mjs.
+1. **CI.** On a pull request; on a push to main touching 14 paths; or by hand. Runs harness/binding.test.js, harness/bundle.mjs, harness/bundle.test.js and 57 more; checks fixtures/golden-arith.txt, fixtures/golden.txt, harness/arith.mjs and 105 more.
+2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs harness/binding.test.js, harness/bundle.test.js, harness/caps.test.js and 54 more; checks harness/arith.mjs, harness/behaviour.mjs, harness/bundle.mjs and 106 more.
+3. **Corpus.** On a schedule (`17 6 * * 1`), Monday at 06:17 UTC; or by hand. Runs harness/corpus.mjs and solver/build.mjs.
 4. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 5. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`53 22 * * 4`), Thursday at 22:53 UTC; or by hand. Runs no file this map can see.
 6. **propose** (a command of a private package, which nothing ships). Runs packages/propose/bin/propose.js.
@@ -39,7 +44,7 @@ Deterministic 3D RPG tick: the model proposes, a checker admits, and the host dr
 
 ## What happens through CI
 
-1. The workflow runs 10 files in bench, 24 files in harness, packages/host/host.test.js in host, packages/load/load.test.js in load, packages/propose/propose.test.js and packages/propose/record.test.js in propose, and 21 files in 7 more places; it checks fixtures/golden-arith.txt and fixtures/golden.txt in fixtures, 16 files in harness, packages/bench/ in bench, packages/frame/frame.js, packages/frame/hash.js and packages/frame/types.d.ts in frame, packages/host/ in host, and 52 files in 9 more places.
+1. The workflow runs 10 files in bench, 24 files in harness, packages/host/host.test.js in host, packages/load/load.test.js in load, packages/propose/propose.test.js and packages/propose/record.test.js in propose, and 22 files in 8 more places; it checks fixtures/golden-arith.txt and fixtures/golden.txt in fixtures, 16 files in harness, packages/bench/ in bench, packages/frame/frame.js, packages/frame/hash.js and packages/frame/types.d.ts in frame, packages/host/ in host, and 52 files in 9 more places.
    1. Inside harness/bundle.mjs, `makeBundle` does, in order: `withRecords` and `captureBundle` (tick).
    2. Inside harness/course.test.js, `stepRun` does, in order: `recordRun` and `createWorld` (tick).
    3. Inside harness/outcome.test.js, `translatedRun` does, in order: `productInit`, `recordRun`, `createWorld` (tick), `sleepWatch` and `applyProductAct`.
@@ -97,9 +102,9 @@ CI writes only to solver/dist/, which is not tracked.
 
 ## The other doors
 
-**Corpus** runs harness/corpus.mjs and solver/build.mjs, reaches frame, load and tick, writes to fixtures/sweep/verdicts.json and to solver/dist/, which is not tracked, runs git, and opens an issue when it fails.
+**Release** runs harness/binding.test.js, harness/bundle.test.js, harness/caps.test.js and 54 more, checks harness/arith.mjs, harness/behaviour.mjs, harness/bundle.mjs and 106 more, writes to .release and solver/dist/, which are not tracked, runs git, and creates a GitHub release on a tag push.
 
-**Release** runs solver/build.mjs, tools/publish-release.sh and tools/stage-release.mjs, writes to .release and solver/dist/, which are not tracked, and creates a GitHub release on a tag push.
+**Corpus** runs harness/corpus.mjs and solver/build.mjs, reaches frame, load and tick, writes to fixtures/sweep/verdicts.json and to solver/dist/, which is not tracked, runs git, and opens an issue when it fails.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 
@@ -135,13 +140,13 @@ CI writes only to solver/dist/, which is not tracked.
 
 ## What breaks what
 
-- **tick** is imported by 5 parts (bench, harness, host, load, propose) and sits on the path of 13 doors.
-- **frame** is imported by 2 parts (harness, tick) and sits on the path of 12 doors.
+- **tick** is imported by 5 parts (bench, harness, host, load, propose) and sits on the path of 14 doors.
+- **frame** is imported by 2 parts (harness, tick) and sits on the path of 13 doors.
 - **solver** is imported by 1 part (fuzz), is run as a child process by 1 part (bench), and sits on the path of 7 doors.
-- **harness** is imported by 1 part (propose), and by 1 more only from tests; it sits on the path of 4 doors.
-- **load** is imported by 1 part (harness), and by 1 more only from tests; it sits on the path of 4 doors.
-- **propose** is imported by 1 part (bench) and sits on the path of 2 doors.
-- **host** is imported only from tests, by 1 part (harness), and sits on the path of 3 doors.
+- **harness** is imported by 1 part (propose), and by 1 more only from tests; it sits on the path of 5 doors.
+- **load** is imported by 1 part (harness), and by 1 more only from tests; it sits on the path of 5 doors.
+- **propose** is imported by 1 part (bench) and sits on the path of 3 doors.
+- **host** is imported only from tests, by 1 part (harness), and sits on the path of 4 doors.
 - **fixtures/golden.txt** is written by harness and read by harness and workflows, and by 3 tests; a hand edit reaches every reader.
 
 ## What tends to change together
@@ -202,7 +207,7 @@ Beside the path, packages/tick/bundle.js also calls packages/tick/difference.js 
 - 9 writes and 1 read go to a temporary directory or a path their caller passes, not to this repository.
 - 2 writes and 6 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 1 read goes to a temporary directory, not to this repository.
-- 10 commands are built at run time and not followed, 5 of them in tests.
+- 11 commands are built at run time and not followed, 6 of them in tests.
 - 36 files belong to no part: packages/tool/guard.js, site/astro.config.mjs, site/package-lock.json and 33 more.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 

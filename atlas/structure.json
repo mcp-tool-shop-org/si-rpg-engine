@@ -11598,6 +11598,39 @@
     },
     {
       "dynamicReads": 0,
+      "dynamicSpawns": 1,
+      "dynamicSpawnsInTests": 1,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "faee6a10dcf3cbe8d9e6b54470caf2ff7f1b58343db7da8ee4f641f028e19fc9",
+          "importsFiles": [
+            "tools/stage-release.mjs"
+          ],
+          "path": "tools/verify-archives.test.mjs",
+          "spawns": [
+            "tools/publish-release.sh"
+          ],
+          "testFramework": "node --test"
+        }
+      ],
+      "globs": [
+        "tools/*.test.mjs"
+      ],
+      "importConfidence": "full",
+      "name": "release-tests",
+      "origin": "authored",
+      "role": "test",
+      "testRunners": [
+        "node --test"
+      ],
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
@@ -11682,7 +11715,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "299795870ebd8d7a55ece4c19a51e8d18fb15fa8c7f80cad7ebc8c831ead47cf",
+          "hash": "7a2d8de86631a1f4386aff99aff0aa23f0c59102c5f2bbee985ab462ae3b6f1e",
           "path": "README.md"
         },
         {
@@ -15299,7 +15332,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "22d1ef9b2dd5a666c9d74fdabf4bc82adfe9b0f5704ae6cf2b31b08de5f8fef2",
+          "hash": "dc49cf7abe101a2dd98241d0822c62d7a7240dd8d0a29bc432e84fa6f83361f5",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -15311,7 +15344,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "37d99e5c1a6e04bad019ebfa70bd9243dacca44f1950becaca29a78b97b089c8",
+          "hash": "69a3020c518d7a94b120bd4d1a69bd5a034894c46182558e9cf1060b56eaddc2",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -15440,7 +15473,8 @@
           "job": "engines",
           "programs": [
             "jsvu",
-            "npm"
+            "npm",
+            "test"
           ],
           "step": "Install pinned engines"
         },
@@ -15474,6 +15508,14 @@
             "npm"
           ],
           "step": "Run the kernel fixture"
+        },
+        {
+          "dir": "",
+          "job": "engines",
+          "programs": [
+            "node"
+          ],
+          "step": "Verify packed release inputs without publishing"
         },
         {
           "dir": "",
@@ -15681,6 +15723,11 @@
           "boundary": "propose",
           "depth": 0,
           "files": 9
+        },
+        {
+          "boundary": "release-tests",
+          "depth": 0,
+          "files": 1
         },
         {
           "boundary": "solver",
@@ -16235,9 +16282,14 @@
           "job": "engines",
           "path": "tools/verdicts.test.js",
           "runKind": "executes"
+        },
+        {
+          "job": "engines",
+          "path": "tools/verify-archives.test.mjs",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 91,
+      "runsCount": 92,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -16274,27 +16326,17 @@
           "through": [
             "npm test"
           ]
+        },
+        {
+          "files": 1,
+          "job": "engines",
+          "runner": "node --test",
+          "step": "Verify packed release inputs without publishing"
         }
       ],
       "triggers": [
         {
-          "event": "pull_request",
-          "paths": [
-            ".github/workflows/ci.yml",
-            "atlas/**",
-            "codecov.yml",
-            "fixtures/**",
-            "fuzz/**",
-            "harness/**",
-            "package-lock.json",
-            "package.json",
-            "packages/**",
-            "predicates/**",
-            "solver/**",
-            "tools/**",
-            "tsconfig.json",
-            "worlds/**"
-          ]
+          "event": "pull_request"
         },
         {
           "branches": [
@@ -16670,7 +16712,7 @@
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 0,
+      "checksCount": 33,
       "commands": [
         {
           "dir": "",
@@ -16706,6 +16748,22 @@
             "node"
           ],
           "step": "Build the solver and hold the pin"
+        },
+        {
+          "dir": "solver",
+          "job": "npm",
+          "programs": [
+            "cargo"
+          ],
+          "step": "Run native solver tests"
+        },
+        {
+          "dir": "",
+          "job": "npm",
+          "programs": [
+            "npm"
+          ],
+          "step": "Verify JavaScript, staging and golden behaviour"
         },
         {
           "dir": "",
@@ -16845,6 +16903,10 @@
         {
           "job": "npm",
           "path": "package.json"
+        },
+        {
+          "job": "npm",
+          "path": "tsconfig.json"
         }
       ],
       "name": "Release",
@@ -16854,19 +16916,549 @@
         "contents:write",
         "id-token:write"
       ],
+      "programs": [
+        "git"
+      ],
       "pushes": false,
       "reach": [
         {
+          "boundary": "bench",
+          "depth": 0,
+          "files": 30
+        },
+        {
+          "boundary": "frame",
+          "depth": 0,
+          "files": 3
+        },
+        {
+          "boundary": "harness",
+          "depth": 0,
+          "files": 40
+        },
+        {
+          "boundary": "host",
+          "depth": 0,
+          "files": 5
+        },
+        {
+          "boundary": "load",
+          "depth": 0,
+          "files": 7
+        },
+        {
+          "boundary": "propose",
+          "depth": 0,
+          "files": 9
+        },
+        {
           "boundary": "solver",
           "depth": 0,
-          "files": 2
+          "files": 11
+        },
+        {
+          "boundary": "tick",
+          "depth": 0,
+          "files": 30
         }
       ],
       "readers": [],
       "runs": [
         {
           "job": "npm",
+          "matched": true,
+          "path": "harness/arith.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/behaviour.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/binding.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/bundle.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/bundle.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/caps.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/check.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/check.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/corpus.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/course.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/events.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/first-difference.js",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/golden-gate.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/law-runs.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/mesh-refusal.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/mesh.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/minds-scene.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/outcome.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/plant-throw.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/product-run.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/product-scene.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/product.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/push.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/replay-to.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/restore.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/role-session.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/sim.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/solver-scene.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/solver.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/soundness.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/source.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/step-up-121.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/surface.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/sweep.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "harness/switch.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/trace-line.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/trace.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "harness/trace.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/verbs-scene.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "harness/write-golden.js",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "directory": true,
+          "job": "npm",
+          "matched": true,
+          "path": "packages/bench/",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/coverage.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/finding.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/law.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/model.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/mutants.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/neutral.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/process.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/report.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/rungs.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/bench/source.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "packages/frame/frame.js",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "packages/frame/hash.js",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "packages/frame/types.d.ts",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "directory": true,
+          "job": "npm",
+          "matched": true,
+          "path": "packages/host/",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "packages/host/host.test.js",
+          "runKind": "executes"
+        },
+        {
+          "directory": true,
+          "job": "npm",
+          "matched": true,
+          "path": "packages/load/",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "packages/load/load.test.js",
+          "runKind": "executes"
+        },
+        {
+          "directory": true,
+          "job": "npm",
+          "matched": true,
+          "path": "packages/propose/",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "packages/propose/propose.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/propose/record.test.js",
+          "runKind": "executes"
+        },
+        {
+          "directory": true,
+          "job": "npm",
+          "matched": true,
+          "path": "packages/tick/",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "packages/tick/gate.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/tick/load-hash.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/tick/minds.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/tick/order.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/tick/roles.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/tick/scene.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/tick/tick.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "packages/tick/verbs.test.js",
+          "runKind": "executes"
+        },
+        {
+          "directory": true,
+          "job": "npm",
+          "matched": true,
+          "path": "packages/tool/",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
           "path": "solver/build.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "solver/build.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "solver/lint.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "solver/lint.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "solver/source.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "solver/src/kcc.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "solver/src/rapier_law.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "directory": true,
+          "job": "npm",
+          "matched": true,
+          "path": "solver/tests/",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "npm",
+          "path": "tools/coordinator/check-translations.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "tools/panel.js",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "tools/panel.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "tools/prompt.js",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "tools/prompt.test.js",
           "runKind": "executes"
         },
         {
@@ -16876,11 +17468,35 @@
         },
         {
           "job": "npm",
+          "matched": true,
+          "path": "tools/review.mjs",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
           "path": "tools/stage-release.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "path": "tools/stage-release.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "tools/verdicts.js",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
+        {
+          "job": "npm",
+          "path": "tools/verdicts.test.js",
           "runKind": "executes"
         }
       ],
-      "runsCount": 3,
+      "runsCount": 90,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -16893,6 +17509,25 @@
         "releases": false
       },
       "stages": [],
+      "tests": [
+        {
+          "dir": "solver",
+          "files": 4,
+          "job": "npm",
+          "runner": "cargo test",
+          "step": "Run native solver tests"
+        },
+        {
+          "files": 49,
+          "job": "npm",
+          "runner": "node --test",
+          "step": "Verify JavaScript, staging and golden behaviour",
+          "through": [
+            "npm run verify",
+            "npm test"
+          ]
+        }
+      ],
       "triggers": [
         {
           "event": "push",
@@ -18012,8 +18647,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "299e0ead4a8ca4b1edc97a60b69c103bb6edd697",
-    "tracked": 947
+    "commit": "36112a5ddbcd3e8a452b998ca087de3b6e9d53af",
+    "tracked": 948
   },
   "landings": [
     {
@@ -19626,7 +20261,18 @@
           "fromTests": true
         },
         {
+          "by": "tools/publish-release.sh",
+          "call": "literal",
+          "confidence": "text"
+        },
+        {
           "by": "tools/stage-release.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "tools/verify-archives.test.mjs",
           "call": "readFileSync",
           "confidence": "ast",
           "fromTests": true
@@ -21130,6 +21776,18 @@
     {
       "readers": [
         {
+          "by": "tools/verify-archives.test.mjs",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "tools/publish-release.sh",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "tools/review.mjs",
           "call": "readFileSync",
           "confidence": "ast"
@@ -21201,6 +21859,10 @@
       "readers": [
         {
           "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        },
+        {
+          "by": ".github/workflows/release.yml",
           "confidence": "config"
         }
       ],
@@ -21541,7 +22203,7 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 52,
+  "testFiles": 53,
   "unassigned": [
     {
       "exports": [
@@ -21614,11 +22276,11 @@
       "path": "site/astro.config.mjs"
     },
     {
-      "hash": "8e043eb45ebbfe4053890f8adb8b0f85e7d2b0ed23bcb2e1f31deacae8a9e45a",
+      "hash": "6cf9ab1b9ac939006ce870ed64abf0cb86da119dab564759efa4e38acb677807",
       "path": "site/package-lock.json"
     },
     {
-      "hash": "9c39e620ebae2c5718ecd8c6188bd3451409a614ec8f5308dc15d5fd886e5b91",
+      "hash": "eb03604bc1db00245070cd1c7489cdd4d1e850b31f1f7fc7709826521b43027f",
       "path": "site/package.json"
     },
     {
@@ -21934,7 +22596,7 @@
       "testFramework": "node --test"
     },
     {
-      "hash": "843f9a4c3815219c0e38569989c0bd77b4c9ea9aedf4b8de3de1a842d3270c49",
+      "hash": "0b12fab18d96b89dd560e1719488acb4baf4f1bd67ca46a781dd4cf0c363cf6c",
       "path": "tools/publish-release.sh"
     },
     {
