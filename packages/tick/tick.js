@@ -653,8 +653,12 @@ function buildTick(init) {
         return { admitted: false, reason: 'verb drafts are admitted at load, not during play' };
       }
       case 'body': {
-        if (typeof proposal.id !== 'string' || world.body(proposal.id)) {
+        if (typeof proposal.id !== 'string' || !proposal.id || world.body(proposal.id)) {
           return { admitted: false, reason: 'a body draft needs an unused id' };
+        }
+        if (![proposal.x, proposal.y, proposal.z].every(Number.isFinite)
+          || ![proposal.hx, proposal.hy, proposal.hz].every((v) => Number.isFinite(v) && v > 0)) {
+          return { admitted: false, reason: 'a body draft needs finite coordinates and positive finite half-extents' };
         }
         const hit = world.overlaps(proposal);
         if (hit !== null) {
@@ -859,7 +863,7 @@ function buildTick(init) {
       if (!from || typeof from !== 'object' || from.id !== saved.world.bodies[i].id) {
         return 'frame record ' + i + ' is ' + (from && typeof from === 'object' ? from.id : String(from)) + ' in the save and ' + saved.world.bodies[i].id + ' here';
       }
-      if (!FRAME_RECORD.every((field) => typeof from[field] === 'number')) {
+      if (!FRAME_RECORD.every((field) => Number.isFinite(from[field])) || !(from.hx > 0 && from.hy > 0 && from.hz > 0)) {
         return 'frame record ' + i + ' (' + from.id + ') is not a record of numbers';
       }
     }
@@ -873,8 +877,8 @@ function buildTick(init) {
   function isAction(action) {
     return Boolean(action) && typeof action === 'object' && Number.isInteger(action.remaining) && action.remaining >= 1
       && typeof action.effect === 'string' && Number.isInteger(action.riseQuanta) && action.riseQuanta >= 0
-      && typeof action.aimX === 'number' && typeof action.aimZ === 'number'
-      && (action.otherId === null || typeof action.otherId === 'string') && typeof action.speed === 'number';
+      && Number.isFinite(action.aimX) && Number.isFinite(action.aimZ)
+      && (action.otherId === null || typeof action.otherId === 'string') && Number.isFinite(action.speed);
   }
 
   /**

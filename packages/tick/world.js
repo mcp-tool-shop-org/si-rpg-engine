@@ -730,7 +730,7 @@ export function createWorld(init, law) {
         || (i < authoredCount && (from.hx !== bodies[i].hx || from.hy !== bodies[i].hy || from.hz !== bodies[i].hz))) {
         return 'invalid saved body extents for ' + from.id;
       }
-      if (!RECORD.every((field) => typeof from[field] === 'number') || !(from.solverMode === null || typeof from.solverMode === 'number')) {
+      if (!RECORD.every((field) => Number.isFinite(from[field])) || !(from.solverMode === null || Number.isFinite(from.solverMode))) {
         return 'body ' + i + ' (' + from.id + ') is not a record of numbers';
       }
     }

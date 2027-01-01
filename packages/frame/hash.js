@@ -60,10 +60,11 @@ export function createHasher() {
       }
     },
     float(x) {
-      if (x !== x) {
+      if (!Number.isFinite(x)) {
         return false;
       }
-      f64[0] = x;
+      // JSON round trips both signs of zero as 0.
+      f64[0] = x === 0 ? 0 : x;
       h0 = mix(h0, view.getUint32(0, true));
       h1 = mix(h1, view.getUint32(4, true));
       return true;
