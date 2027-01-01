@@ -2245,6 +2245,68 @@
       "externals": 0,
       "files": [
         {
+          "exports": [
+            "catalogPath",
+            "useCliCatalog"
+          ],
+          "hash": "2be8a71ff4c28224dbd2cb76fadc21491b379fed26040d8f2f45050a625973ae",
+          "path": "packages/tool/catalog.js"
+        },
+        {
+          "exports": [
+            "guard"
+          ],
+          "failurePaths": [
+            {
+              "in": "fail",
+              "kind": "throw",
+              "line": 20
+            }
+          ],
+          "hash": "dfaa62a151a4cdc137e7beea14462f07cc24f23d99e17bb18b13718fb508e59f",
+          "path": "packages/tool/guard.js"
+        }
+      ],
+      "globs": [
+        "packages/tool/**"
+      ],
+      "importConfidence": "full",
+      "name": "cli-support",
+      "origin": "authored",
+      "outsidePlaces": [
+        {
+          "reads": 2,
+          "where": [
+            "cwd:.si-rpg-engine"
+          ],
+          "writes": 0
+        },
+        {
+          "reads": 0,
+          "where": [
+            "cwd:.si-rpg-engine/"
+          ],
+          "writes": 1
+        }
+      ],
+      "outsideReads": 2,
+      "outsideWrites": 1,
+      "role": "code",
+      "testRunners": [
+        "node --test"
+      ],
+      "testedBy": 20,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
           "hash": "90c86ac17af2f0728260f55db9f89ff7e7c839f842443600eb86467d230973cb",
           "path": "docs/HANDOFF.md"
         },
@@ -6274,6 +6336,15 @@
                   }
                 },
                 {
+                  "inner": [
+                    {
+                      "line": 53,
+                      "name": "catalogPath",
+                      "target": {
+                        "file": "packages/tool/catalog.js"
+                      }
+                    }
+                  ],
                   "line": 190,
                   "name": "loadIntentRules",
                   "target": {
@@ -7497,6 +7568,15 @@
             {
               "calls": [
                 {
+                  "inner": [
+                    {
+                      "line": 53,
+                      "name": "catalogPath",
+                      "target": {
+                        "file": "packages/tool/catalog.js"
+                      }
+                    }
+                  ],
                   "line": 54,
                   "name": "loadIntentRules",
                   "target": {
@@ -9437,8 +9517,9 @@
         {
           "entry": "saveLog",
           "entryRule": 1,
-          "hash": "add62daf3442e3ae6646db3acc8e3fb5abca9ff763d1f2c81349f8eefebfea07",
+          "hash": "98969c568c54038c6b7d5e8b5fab480d7d40b7d586c713f4b0eead1f69ad9a7a",
           "importOrder": [
+            "packages/tool/catalog.js",
             "packages/host/session.js",
             "packages/host/server.js",
             "packages/tick/scene.js",
@@ -9450,6 +9531,7 @@
             "packages/host/session.js",
             "packages/tick/admit-world.js",
             "packages/tick/scene.js",
+            "packages/tool/catalog.js",
             "packages/tool/guard.js"
           ],
           "path": "packages/host/bin/host.js",
@@ -9552,12 +9634,19 @@
         {
           "reads": 1,
           "where": [
+            "cwd:.si-rpg-engine/"
+          ],
+          "writes": 0
+        },
+        {
+          "reads": 1,
+          "where": [
             "cwd:worlds/"
           ],
           "writes": 0
         }
       ],
-      "outsideReads": 1,
+      "outsideReads": 2,
       "outsideWrites": 1,
       "role": "code",
       "testRunners": [
@@ -9655,16 +9744,26 @@
           "failurePaths": [
             {
               "kind": "catch",
-              "line": 82
+              "line": 79
             }
           ],
-          "hash": "9f1f98af3ec522c1afe0bbc696206feab2c8ae3ed6a74f87fcd0ef6cc62a5609",
+          "hash": "c7d21f39b8c9c25f174ec702306b6757d4ae96c2f2fd4c39f7727fc817247020",
+          "importOrder": [
+            "packages/tool/catalog.js",
+            "packages/load/admit.js",
+            "packages/load/suite.js",
+            "packages/load/world.js",
+            "packages/tick/bundle.js",
+            "packages/tick/scene.js",
+            "packages/tool/guard.js"
+          ],
           "importsFiles": [
             "packages/load/admit.js",
             "packages/load/suite.js",
             "packages/load/world.js",
             "packages/tick/bundle.js",
             "packages/tick/scene.js",
+            "packages/tool/catalog.js",
             "packages/tool/guard.js"
           ],
           "path": "packages/load/bin/load.js",
@@ -9711,8 +9810,9 @@
             "loadHazards",
             "runHazards"
           ],
-          "hash": "e586503dd7963f23141cfdc19850b597ac3a37a82318a3360ba648910e9c30ec",
+          "hash": "c768abfeeb3a1b9113d6cbb5fd1d19ffe508faf699774029e18187aa6557420f",
           "importOrder": [
+            "packages/tool/catalog.js",
             "packages/tick/tick.js",
             "packages/tick/world.js",
             "packages/tick/memory.js"
@@ -9720,7 +9820,8 @@
           "importsFiles": [
             "packages/tick/memory.js",
             "packages/tick/tick.js",
-            "packages/tick/world.js"
+            "packages/tick/world.js",
+            "packages/tool/catalog.js"
           ],
           "path": "packages/load/suite.js"
         },
@@ -10036,22 +10137,29 @@
           "writes": 0
         },
         {
-          "reads": 3,
+          "reads": 4,
+          "where": [
+            "cwd:.si-rpg-engine/"
+          ],
+          "writes": 4
+        },
+        {
+          "reads": 4,
           "where": [
             "cwd:predicates/"
           ],
-          "writes": 2
+          "writes": 0
         },
         {
           "reads": 1,
           "where": [
             "cwd:worlds/"
           ],
-          "writes": 1
+          "writes": 0
         }
       ],
-      "outsideReads": 5,
-      "outsideWrites": 3,
+      "outsideReads": 10,
+      "outsideWrites": 4,
       "role": "code",
       "testRunners": [
         "node --test"
@@ -10408,6 +10516,15 @@
                   }
                 },
                 {
+                  "inner": [
+                    {
+                      "line": 53,
+                      "name": "catalogPath",
+                      "target": {
+                        "file": "packages/tool/catalog.js"
+                      }
+                    }
+                  ],
                   "line": 149,
                   "name": "loadIntentRules",
                   "target": {
@@ -11682,7 +11799,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "299795870ebd8d7a55ece4c19a51e8d18fb15fa8c7f80cad7ebc8c831ead47cf",
+          "hash": "7a2d8de86631a1f4386aff99aff0aa23f0c59102c5f2bbee985ab462ae3b6f1e",
           "path": "README.md"
         },
         {
@@ -12966,16 +13083,23 @@
             "beliefKeys",
             "beliefRefusal"
           ],
-          "hash": "73a57e3c096ecdfafaae0bfb0bd2a641c5cbbec89f8e674888f04179db53e086",
-          "importsFiles": [
+          "hash": "c72f1b07d2ab7f93c8b033c13025b31b0fd7ddc56016f389d84ea3dba732cd70",
+          "importOrder": [
+            "packages/tool/catalog.js",
             "packages/tick/memory.js",
             "packages/tick/subject.js"
+          ],
+          "importsFiles": [
+            "packages/tick/memory.js",
+            "packages/tick/subject.js",
+            "packages/tool/catalog.js"
           ],
           "path": "packages/tick/beliefs.js"
         },
         {
-          "hash": "756e11c192fb77b0052f8999b2f3b01f839a25444c01f6a882109071005d99b1",
+          "hash": "430a4a833778f04e23b85cdd26324dde081f01cb7991d7c4b29cd911051e1644",
           "importOrder": [
+            "packages/tool/catalog.js",
             "packages/tick/tick.js",
             "packages/tick/world.js",
             "packages/tick/memory.js",
@@ -12989,6 +13113,7 @@
             "packages/tick/predicates.js",
             "packages/tick/tick.js",
             "packages/tick/world.js",
+            "packages/tool/catalog.js",
             "packages/tool/guard.js"
           ],
           "path": "packages/tick/bin/play.js"
@@ -12999,11 +13124,12 @@
           "failurePaths": [
             {
               "kind": "catch",
-              "line": 52
+              "line": 47
             }
           ],
-          "hash": "878e8fa3170245815a3760d07d2ef26a44540c97e7c2e32224aa55357ffa1d05",
+          "hash": "a3579e3b1b7a9954ddd3199d69e112fbe893e6dc9b7712806423f761deb78cd8",
           "importOrder": [
+            "packages/tool/catalog.js",
             "packages/tick/bundle.js",
             "packages/tick/replay.js",
             "packages/tick/predicates.js",
@@ -13015,6 +13141,7 @@
             "packages/tick/fixture.js",
             "packages/tick/predicates.js",
             "packages/tick/replay.js",
+            "packages/tool/catalog.js",
             "packages/tool/guard.js"
           ],
           "path": "packages/tick/bin/replay.js",
@@ -13496,6 +13623,15 @@
                   }
                 },
                 {
+                  "inner": [
+                    {
+                      "line": 53,
+                      "name": "catalogPath",
+                      "target": {
+                        "file": "packages/tool/catalog.js"
+                      }
+                    }
+                  ],
                   "line": 116,
                   "name": "loadIntentRules",
                   "target": {
@@ -13806,6 +13942,15 @@
                   }
                 },
                 {
+                  "inner": [
+                    {
+                      "line": 53,
+                      "name": "catalogPath",
+                      "target": {
+                        "file": "packages/tool/catalog.js"
+                      }
+                    }
+                  ],
                   "line": 38,
                   "name": "loadIntentRules",
                   "target": {
@@ -13904,21 +14049,41 @@
             "admitIntent",
             "loadIntentRules"
           ],
-          "hash": "cd1738f010d81188d39e8bf31d840eb6a73519fcc4c1a4fcce3747ee193840d7",
-          "importsFiles": [
+          "hash": "0c38b722a778b93f06f769b0d555d15467dfdfbdc26af6ba68ab571ede55fe96",
+          "importOrder": [
+            "packages/tool/catalog.js",
             "packages/tick/world.js"
+          ],
+          "importsFiles": [
+            "packages/tick/world.js",
+            "packages/tool/catalog.js"
           ],
           "path": "packages/tick/predicates.js",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 129,
+                  "line": 53,
+                  "name": "catalogPath",
+                  "target": {
+                    "file": "packages/tool/catalog.js"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "loadIntentRules"
+            },
+            {
+              "calls": [
+                {
+                  "line": 130,
                   "name": "carriedByOf",
                   "target": null
                 },
                 {
-                  "line": 136,
+                  "line": 137,
                   "name": "overlaps",
                   "target": null
                 }
@@ -13931,24 +14096,24 @@
             {
               "calls": [
                 {
-                  "line": 167,
+                  "line": 168,
                   "name": "supportAt",
                   "target": null
                 },
                 {
-                  "line": 129,
+                  "line": 130,
                   "name": "carriedByOf",
                   "target": null,
                   "via": "volumeClear"
                 },
                 {
-                  "line": 136,
+                  "line": 137,
                   "name": "overlaps",
                   "target": null,
                   "via": "volumeClear"
                 },
                 {
-                  "line": 187,
+                  "line": 188,
                   "name": "segmentHits",
                   "target": null
                 }
@@ -13961,32 +14126,32 @@
             {
               "calls": [
                 {
-                  "line": 213,
+                  "line": 214,
                   "name": "carryingOf",
                   "target": null
                 },
                 {
-                  "line": 220,
+                  "line": 221,
                   "name": "body",
                   "target": null
                 },
                 {
-                  "line": 230,
+                  "line": 231,
                   "name": "carriedByOf",
                   "target": null
                 },
                 {
-                  "line": 239,
+                  "line": 240,
                   "name": "holds",
                   "target": null
                 },
                 {
-                  "line": 242,
+                  "line": 243,
                   "name": "sleeping",
                   "target": null
                 },
                 {
-                  "line": 256,
+                  "line": 257,
                   "name": "segmentHits",
                   "target": null
                 }
@@ -13999,34 +14164,34 @@
             {
               "calls": [
                 {
-                  "line": 272,
+                  "line": 273,
                   "name": "carryingOf",
                   "target": null
                 },
                 {
-                  "line": 276,
+                  "line": 277,
                   "name": "body",
                   "target": null
                 },
                 {
-                  "line": 290,
+                  "line": 291,
                   "name": "supportAt",
                   "target": null
                 },
                 {
-                  "line": 129,
+                  "line": 130,
                   "name": "carriedByOf",
                   "target": null,
                   "via": "volumeClear"
                 },
                 {
-                  "line": 136,
+                  "line": 137,
                   "name": "overlaps",
                   "target": null,
                   "via": "volumeClear"
                 },
                 {
-                  "line": 300,
+                  "line": 301,
                   "name": "segmentHits",
                   "target": null
                 }
@@ -14040,17 +14205,17 @@
               "calls": [
                 {
                   "branch": "typeof target.zone === 'string'",
-                  "line": 372,
+                  "line": 373,
                   "name": "zoneOf",
                   "target": null
                 },
                 {
-                  "line": 381,
+                  "line": 382,
                   "name": "body",
                   "target": null
                 },
                 {
-                  "line": 399,
+                  "line": 400,
                   "name": "segmentHits",
                   "target": null
                 }
@@ -14063,136 +14228,136 @@
             {
               "calls": [
                 {
-                  "line": 423,
+                  "line": 424,
                   "name": "body",
                   "target": null
                 },
                 {
                   "branch": "effect === 'climb'",
-                  "line": 167,
+                  "line": 168,
                   "name": "supportAt",
                   "target": null,
                   "via": "admitClimb"
                 },
                 {
                   "branch": "effect === 'climb'",
-                  "line": 129,
+                  "line": 130,
                   "name": "carriedByOf",
                   "target": null,
                   "via": "volumeClear"
                 },
                 {
                   "branch": "effect === 'climb'",
-                  "line": 136,
+                  "line": 137,
                   "name": "overlaps",
                   "target": null,
                   "via": "volumeClear"
                 },
                 {
                   "branch": "effect === 'climb'",
-                  "line": 187,
+                  "line": 188,
                   "name": "segmentHits",
                   "target": null,
                   "via": "admitClimb"
                 },
                 {
                   "branch": "effect === 'carry'",
-                  "line": 213,
+                  "line": 214,
                   "name": "carryingOf",
                   "target": null,
                   "via": "admitCarry"
                 },
                 {
                   "branch": "effect === 'carry'",
-                  "line": 220,
+                  "line": 221,
                   "name": "body",
                   "target": null,
                   "via": "admitCarry"
                 },
                 {
                   "branch": "effect === 'carry'",
-                  "line": 230,
+                  "line": 231,
                   "name": "carriedByOf",
                   "target": null,
                   "via": "admitCarry"
                 },
                 {
                   "branch": "effect === 'carry'",
-                  "line": 239,
+                  "line": 240,
                   "name": "holds",
                   "target": null,
                   "via": "admitCarry"
                 },
                 {
                   "branch": "effect === 'carry'",
-                  "line": 242,
+                  "line": 243,
                   "name": "sleeping",
                   "target": null,
                   "via": "admitCarry"
                 },
                 {
                   "branch": "effect === 'carry'",
-                  "line": 256,
+                  "line": 257,
                   "name": "segmentHits",
                   "target": null,
                   "via": "admitCarry"
                 },
                 {
                   "branch": "effect === 'release'",
-                  "line": 272,
+                  "line": 273,
                   "name": "carryingOf",
                   "target": null,
                   "via": "admitRelease"
                 },
                 {
                   "branch": "effect === 'release'",
-                  "line": 276,
+                  "line": 277,
                   "name": "body",
                   "target": null,
                   "via": "admitRelease"
                 },
                 {
                   "branch": "effect === 'release'",
-                  "line": 290,
+                  "line": 291,
                   "name": "supportAt",
                   "target": null,
                   "via": "admitRelease"
                 },
                 {
                   "branch": "effect === 'release'",
-                  "line": 300,
+                  "line": 301,
                   "name": "segmentHits",
                   "target": null,
                   "via": "admitRelease"
                 },
                 {
                   "branch": "effect === 'episode'",
-                  "line": 372,
+                  "line": 373,
                   "name": "zoneOf",
                   "target": null,
                   "via": "admitEpisode"
                 },
                 {
                   "branch": "effect === 'episode'",
-                  "line": 381,
+                  "line": 382,
                   "name": "body",
                   "target": null,
                   "via": "admitEpisode"
                 },
                 {
                   "branch": "effect === 'episode'",
-                  "line": 399,
+                  "line": 400,
                   "name": "segmentHits",
                   "target": null,
                   "via": "admitEpisode"
                 },
                 {
-                  "line": 449,
+                  "line": 450,
                   "name": "body",
                   "target": null
                 },
                 {
-                  "line": 467,
+                  "line": 468,
                   "name": "segmentHits",
                   "target": null
                 }
@@ -14947,6 +15112,15 @@
                   }
                 },
                 {
+                  "inner": [
+                    {
+                      "line": 53,
+                      "name": "catalogPath",
+                      "target": {
+                        "file": "packages/tool/catalog.js"
+                      }
+                    }
+                  ],
                   "line": 24,
                   "name": "loadIntentRules",
                   "target": {
@@ -15253,6 +15427,13 @@
           "writes": 2
         },
         {
+          "reads": 3,
+          "where": [
+            "cwd:.si-rpg-engine/"
+          ],
+          "writes": 0
+        },
+        {
           "reads": 5,
           "where": [
             "cwd:predicates/"
@@ -15260,7 +15441,7 @@
           "writes": 0
         }
       ],
-      "outsideReads": 24,
+      "outsideReads": 27,
       "outsideWrites": 3,
       "role": "code",
       "testRunners": [
@@ -15299,7 +15480,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "22d1ef9b2dd5a666c9d74fdabf4bc82adfe9b0f5704ae6cf2b31b08de5f8fef2",
+          "hash": "1e0e144992d1ef14363480c0da83b500b9a52f850e1a14e458937c82345eca02",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -15440,7 +15621,8 @@
           "job": "engines",
           "programs": [
             "jsvu",
-            "npm"
+            "npm",
+            "test"
           ],
           "step": "Install pinned engines"
         },
@@ -15651,6 +15833,11 @@
           "boundary": "bench",
           "depth": 0,
           "files": 30
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 0,
+          "files": 2
         },
         {
           "boundary": "fixtures",
@@ -16464,6 +16651,15 @@
           "files": 18
         },
         {
+          "boundary": "cli-support",
+          "depth": 2,
+          "enters": {
+            "file": "packages/tool/catalog.js",
+            "from": "packages/tick/predicates.js"
+          },
+          "files": 1
+        },
+        {
           "boundary": "frame",
           "depth": 2,
           "enters": {
@@ -17176,6 +17372,15 @@
           "files": 13
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/guard.js",
+            "from": "packages/bench/bin/bench.js"
+          },
+          "files": 1
+        },
+        {
           "boundary": "solver",
           "depth": 2,
           "enters": {
@@ -17266,6 +17471,15 @@
           "files": 3
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/catalog.js",
+            "from": "packages/host/bin/host.js"
+          },
+          "files": 2
+        },
+        {
           "boundary": "tick",
           "depth": 1,
           "enters": {
@@ -17331,6 +17545,15 @@
           "files": 6
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/catalog.js",
+            "from": "packages/load/bin/load.js"
+          },
+          "files": 2
+        },
+        {
           "boundary": "tick",
           "depth": 1,
           "enters": {
@@ -17393,6 +17616,15 @@
           "files": 13
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/catalog.js",
+            "from": "packages/tick/bin/play.js"
+          },
+          "files": 2
+        },
+        {
           "boundary": "frame",
           "depth": 2,
           "enters": {
@@ -17444,6 +17676,15 @@
           "boundary": "propose",
           "depth": 0,
           "files": 7
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/guard.js",
+            "from": "packages/propose/bin/propose.js"
+          },
+          "files": 2
         },
         {
           "boundary": "tick",
@@ -17520,6 +17761,15 @@
           "files": 19
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/catalog.js",
+            "from": "packages/tick/bin/replay.js"
+          },
+          "files": 2
+        },
+        {
           "boundary": "frame",
           "depth": 3,
           "enters": {
@@ -17574,6 +17824,15 @@
           "boundary": "harness",
           "depth": 0,
           "files": 6
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/guard.js",
+            "from": "harness/write-golden.js"
+          },
+          "files": 1
         },
         {
           "boundary": "frame",
@@ -17713,6 +17972,15 @@
           "files": 3
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/catalog.js",
+            "from": "packages/host/bin/host.js"
+          },
+          "files": 2
+        },
+        {
           "boundary": "tick",
           "depth": 1,
           "enters": {
@@ -17776,6 +18044,15 @@
           "files": 6
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/catalog.js",
+            "from": "packages/load/bin/load.js"
+          },
+          "files": 2
+        },
+        {
           "boundary": "tick",
           "depth": 1,
           "enters": {
@@ -17836,6 +18113,15 @@
           "files": 13
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/catalog.js",
+            "from": "packages/tick/bin/play.js"
+          },
+          "files": 2
+        },
+        {
           "boundary": "frame",
           "depth": 2,
           "enters": {
@@ -17890,6 +18176,15 @@
           "files": 19
         },
         {
+          "boundary": "cli-support",
+          "depth": 1,
+          "enters": {
+            "file": "packages/tool/catalog.js",
+            "from": "packages/tick/bin/replay.js"
+          },
+          "files": 2
+        },
+        {
           "boundary": "frame",
           "depth": 3,
           "enters": {
@@ -17928,6 +18223,11 @@
     {
       "from": "bench",
       "kind": "file",
+      "to": "cli-support"
+    },
+    {
+      "from": "bench",
+      "kind": "file",
       "to": "propose"
     },
     {
@@ -17944,6 +18244,11 @@
       "from": "fuzz",
       "kind": "file",
       "to": "solver"
+    },
+    {
+      "from": "harness",
+      "kind": "file",
+      "to": "cli-support"
     },
     {
       "from": "harness",
@@ -17969,7 +18274,17 @@
     {
       "from": "host",
       "kind": "file",
+      "to": "cli-support"
+    },
+    {
+      "from": "host",
+      "kind": "file",
       "to": "tick"
+    },
+    {
+      "from": "load",
+      "kind": "file",
+      "to": "cli-support"
     },
     {
       "from": "load",
@@ -17985,12 +18300,22 @@
     {
       "from": "propose",
       "kind": "file",
+      "to": "cli-support"
+    },
+    {
+      "from": "propose",
+      "kind": "file",
       "to": "harness"
     },
     {
       "from": "propose",
       "kind": "file",
       "to": "tick"
+    },
+    {
+      "from": "tick",
+      "kind": "file",
+      "to": "cli-support"
     },
     {
       "from": "tick",
@@ -18012,8 +18337,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "299e0ead4a8ca4b1edc97a60b69c103bb6edd697",
-    "tracked": 947
+    "commit": "f6a78553fa7278b8337fec90ca802fae13cfed46",
+    "tracked": 948
   },
   "landings": [
     {
@@ -19624,6 +19949,11 @@
           "call": "readFileSync",
           "confidence": "ast",
           "fromTests": true
+        },
+        {
+          "by": "packages/tool/catalog.js",
+          "call": "readFileSync",
+          "confidence": "ast"
         },
         {
           "by": "tools/stage-release.test.js",
@@ -21544,20 +21874,6 @@
   "testFiles": 52,
   "unassigned": [
     {
-      "exports": [
-        "guard"
-      ],
-      "failurePaths": [
-        {
-          "in": "fail",
-          "kind": "throw",
-          "line": 20
-        }
-      ],
-      "hash": "dfaa62a151a4cdc137e7beea14462f07cc24f23d99e17bb18b13718fb508e59f",
-      "path": "packages/tool/guard.js"
-    },
-    {
       "hash": "ba3c490d98bc8a22484033ea2ef6772cb3a628df5171898e30a97145d62b4c88",
       "importNames": [
         {
@@ -21614,11 +21930,11 @@
       "path": "site/astro.config.mjs"
     },
     {
-      "hash": "8e043eb45ebbfe4053890f8adb8b0f85e7d2b0ed23bcb2e1f31deacae8a9e45a",
+      "hash": "6cf9ab1b9ac939006ce870ed64abf0cb86da119dab564759efa4e38acb677807",
       "path": "site/package-lock.json"
     },
     {
-      "hash": "9c39e620ebae2c5718ecd8c6188bd3451409a614ec8f5308dc15d5fd886e5b91",
+      "hash": "eb03604bc1db00245070cd1c7489cdd4d1e850b31f1f7fc7709826521b43027f",
       "path": "site/package.json"
     },
     {
@@ -22009,22 +22325,22 @@
         {
           "in": "stageOne",
           "kind": "throw",
-          "line": 60
+          "line": 59
         },
         {
           "in": "stageOne",
           "kind": "throw",
-          "line": 97
+          "line": 96
         }
       ],
-      "hash": "66378990f5c516b0bf6f317515644235f817550a22bbfbce12b60424b9783529",
+      "hash": "7205e33090811156e885b08fe68ec868f7b9d6eb57d7530ca55a506665925c05",
       "path": "tools/stage-release.mjs",
       "sequences": []
     },
     {
       "entry": "pack",
       "entryRule": 1,
-      "hash": "5e4e11bd28e6a652ba5bdcf4f6c5db9e2f312c741dc2f9bb8e287eeef1f8bd36",
+      "hash": "3b3b3564b7942b2b1ee1d9643fb7b6ce94303b42e6b8a4db29c8d480c3e25bd1",
       "importsFiles": [
         "tools/stage-release.mjs"
       ],
