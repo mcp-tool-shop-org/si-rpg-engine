@@ -51,6 +51,9 @@ boundaries:
   - name: docs
     globs: [docs/**]
     role: docs
+  - name: release-tests
+    globs: [tools/*.test.mjs]
+    role: test
   - name: workflows
     globs: [.github/**]
     role: config
