@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRestorableTick, createTick, settle } from './tick.js';
+import { createHasher } from '../frame/hash.js';
 import { createWorld } from './world.js';
 import { createMemory } from './memory.js';
 import { loadIntentRules } from './predicates.js';
@@ -591,4 +592,59 @@ test('a wall stops a body on each ground axis', () => {
   }
   hit('x');
   hit('z');
+});
+
+test('finite frame floats agree across a JSON round trip and rejected values leave both lanes alone', () => {
+  const h = createHasher();
+  const initial = h.lanes();
+  for (const n of [NaN, Infinity, -Infinity]) {
+    assert.equal(h.float(n), false);
+    assert.deepEqual(h.lanes(), initial);
+  }
+  const roundTrip = createHasher();
+  assert.ok(h.float(-0));
+  assert.ok(roundTrip.float(JSON.parse(JSON.stringify(-0))));
+  assert.deepEqual(h.lanes(), roundTrip.lanes());
+  assert.notDeepEqual(h.lanes(), initial);
+});
+
+test('invalid points and body drafts leave the tick idle with no admission log', () => {
+  const t = fresh();
+  const before = t.frame();
+  const draft = { kind: /** @type {const} */ ('body'), id: 'new', x: 3, y: 2, z: 0, hx: 0.2, hy: 0.2, hz: 0.2 };
+  for (const n of [NaN, Infinity, -Infinity]) {
+    assert.equal(move(t, n).admitted, false);
+    for (const field of ['x', 'y', 'z', 'hx', 'hy', 'hz']) {
+      assert.equal(t.submit({ ...draft, [field]: n }).admitted, false);
+    }
+  }
+  for (const field of ['hx', 'hy', 'hz']) {
+    for (const n of [-1, 0]) {
+      assert.equal(t.submit({ ...draft, [field]: n }).admitted, false);
+      const scene = { name: 'size', seed: FIXTURE_SEED, ...fixtureWorld() };
+      const result = validateScene({ ...scene, bodies: [{ ...scene.bodies[0], [field]: n }] });
+      assert.ok(!result.ok && result.reason.includes('positive'));
+    }
+  }
+  assert.ok(t.idle());
+  assert.equal(t.frame(), before);
+  assert.deepEqual(t.log(), []);
+  assert.ok(t.submit(draft).admitted);
+});
+
+test('restore rejects non-finite world, frame and action fields before mutation', () => {
+  const t = createRestorableTick({ seed: FIXTURE_SEED, world: createWorld(fixtureWorld(), 'reference'), rules: loadIntentRules().rules, memory: createMemory() });
+  assert.ok(move(t, 3).admitted);
+  const saved = t.save();
+  for (const n of [NaN, Infinity, -Infinity]) {
+    const world = structuredClone(saved);
+    world.world.bodies[0].vx = n;
+    const action = structuredClone(saved);
+    action.actions[0][1].aimZ = n;
+    const frame = { ...saved.frame, bodies: [{ ...saved.frame.bodies[0], y: n }] };
+    for (const bad of [world, action, { ...saved, frame }]) {
+      assert.throws(() => t.restore(bad), /restore refused/);
+      assert.deepEqual(t.save(), saved);
+    }
+  }
 });

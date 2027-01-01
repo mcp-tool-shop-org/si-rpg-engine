@@ -718,7 +718,7 @@ export function createWorld(init, law) {
       if (!from || typeof from !== 'object' || from.id !== bodies[i].id) {
         return 'body ' + i + ' is ' + (from && typeof from === 'object' ? from.id : String(from)) + ' in the save and ' + bodies[i].id + ' here';
       }
-      if (!RECORD.every((field) => typeof from[field] === 'number') || !(from.solverMode === null || typeof from.solverMode === 'number')) {
+      if (!RECORD.every((field) => Number.isFinite(from[field])) || !(from.solverMode === null || Number.isFinite(from.solverMode))) {
         return 'body ' + i + ' (' + from.id + ') is not a record of numbers';
       }
     }
