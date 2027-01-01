@@ -621,7 +621,7 @@ test('invalid points and body drafts leave the tick idle with no admission log',
   for (const field of ['hx', 'hy', 'hz']) {
     for (const n of [-1, 0]) {
       assert.equal(t.submit({ ...draft, [field]: n }).admitted, false);
-      const scene = { name: 'size', seed: FIXTURE_SEED, ...fixtureWorld() };
+      const scene = { name: 'size', seed: FIXTURE_SEED, zones: [], ...fixtureWorld() };
       const result = validateScene({ ...scene, bodies: [{ ...scene.bodies[0], [field]: n }] });
       assert.ok(!result.ok && result.reason.includes('positive'));
     }
