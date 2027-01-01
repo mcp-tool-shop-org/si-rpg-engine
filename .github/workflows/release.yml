@@ -5,8 +5,8 @@
 # A full release points latest at the version with npm dist-tag. A prerelease
 # (tag containing '-') stays on next. Dist-tag needs the publisher permission
 # Allow npm dist-tag and npm 11.21.0 or newer. The modules import siblings and
-# the solver by relative path, so the job publishes the staged tree from
-# tools/stage-release.mjs rather than the workspace directory alone.
+# the solver by relative path. Publish the exact archives packed from the staged
+# trees and uploaded for attestation.
 name: Release
 
 on:
@@ -78,6 +78,7 @@ jobs:
         with:
           toolchain: "1.98.1"
           targets: wasm32-unknown-unknown
+          components: llvm-tools
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -85,6 +86,14 @@ jobs:
 
       - name: Build the solver and hold the pin
         run: node solver/build.mjs --check
+
+      - name: Run native solver tests
+        working-directory: solver
+        run: cargo test --release --locked
+
+      # Includes the four workspace version checks and staging/pack tests.
+      - name: Verify JavaScript, staging and golden behaviour
+        run: npm run verify
 
       - name: Stage the packages
         run: node tools/stage-release.mjs

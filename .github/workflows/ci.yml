@@ -25,23 +25,8 @@ on:
       - .github/workflows/ci.yml
       # Codecov reads its status and comment settings from this file.
       - codecov.yml
+  # Always report engines, including on release-only changes.
   pull_request:
-    paths:
-      - harness/**
-      - fixtures/**
-      - packages/**
-      - predicates/**
-      - worlds/**
-      - atlas/**
-      - package.json
-      - package-lock.json
-      - tsconfig.json
-      - solver/**
-      - fuzz/**
-      - tools/**
-      - .github/workflows/ci.yml
-      # Codecov reads its status and comment settings from this file.
-      - codecov.yml
   workflow_dispatch:
 
 concurrency:
@@ -225,6 +210,8 @@ jobs:
           done
       - name: Run the kernel fixture
         run: npm test
+      - name: Verify packed release inputs without publishing
+        run: node --test tools/verify-archives.test.mjs
       - name: Check the golden behaviour numbers
         run: npm run check
       - name: Check the Atlas map
