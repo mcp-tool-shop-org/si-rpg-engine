@@ -150,7 +150,9 @@ jobs:
           npm install -g git+https://github.com/GoogleChromeLabs/jsvu.git#df6f0a46a7a111838bf30e67cba4670e1a0a857f --ignore-scripts
           jsvu --os=linux64 v8@15.6.61
           jsvu --os=linux64 spidermonkey@156.0.1
-          jsvu --os=linux64 javascriptcore@326367
+          jsvu --os=linux64 javascriptcore@331794
+          # jsvu can exit successfully even if a pinned archive has expired.
+          test -x "$HOME/.jsvu/bin/javascriptcore-331794"
       - name: Compare each engine to the golden hash
         run: |
           set -euo pipefail
@@ -179,7 +181,7 @@ jobs:
             local v8 sm jsc
             v8=$("$HOME/.jsvu/bin/v8-15.6.61" --module "$harness" | tr -d '\r\n')
             sm=$("$HOME/.jsvu/bin/spidermonkey-156.0.1" -m "$harness" | tr -d '\r\n')
-            jsc=$("$HOME/.jsvu/bin/javascriptcore-326367" -m "$harness" | tr -d '\r\n')
+            jsc=$("$HOME/.jsvu/bin/javascriptcore-331794" -m "$harness" | tr -d '\r\n')
             if [ "$v8" != "$golden" ] || [ "$sm" != "$golden" ] || [ "$jsc" != "$golden" ]; then
               echo "$harness"
               echo "v8 [$v8]"
@@ -194,7 +196,7 @@ jobs:
                   first_difference spidermonkey "$HOME/.jsvu/bin/spidermonkey-156.0.1" -m
                 fi
                 if [ "$jsc" != "$golden" ]; then
-                  first_difference javascriptcore "$HOME/.jsvu/bin/javascriptcore-326367" -m
+                  first_difference javascriptcore "$HOME/.jsvu/bin/javascriptcore-331794" -m
                 fi
               fi
               exit 1
@@ -211,7 +213,7 @@ jobs:
           node harness/trace.mjs > "$traces/node.trace"
           "$HOME/.jsvu/bin/v8-15.6.61" --module harness/trace.mjs > "$traces/v8.trace"
           "$HOME/.jsvu/bin/spidermonkey-156.0.1" -m harness/trace.mjs > "$traces/spidermonkey.trace"
-          "$HOME/.jsvu/bin/javascriptcore-326367" -m harness/trace.mjs > "$traces/javascriptcore.trace"
+          "$HOME/.jsvu/bin/javascriptcore-331794" -m harness/trace.mjs > "$traces/javascriptcore.trace"
           for engine in v8 spidermonkey javascriptcore; do
             if out=$(node harness/first-difference.js "$traces/node.trace" "$traces/$engine.trace"); then
               echo "node $engine $out"
