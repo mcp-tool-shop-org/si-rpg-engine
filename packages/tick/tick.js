@@ -653,8 +653,12 @@ function buildTick(init) {
         return { admitted: false, reason: 'verb drafts are admitted at load, not during play' };
       }
       case 'body': {
-        if (typeof proposal.id !== 'string' || world.body(proposal.id)) {
+        if (typeof proposal.id !== 'string' || !proposal.id || world.body(proposal.id)) {
           return { admitted: false, reason: 'a body draft needs an unused id' };
+        }
+        if (![proposal.x, proposal.y, proposal.z].every(Number.isFinite)
+          || ![proposal.hx, proposal.hy, proposal.hz].every((v) => Number.isFinite(v) && v > 0)) {
+          return { admitted: false, reason: 'a body draft needs finite coordinates and positive finite half-extents' };
         }
         const hit = world.overlaps(proposal);
         if (hit !== null) {
@@ -849,17 +853,17 @@ function buildTick(init) {
    */
   function frameProblem(saved) {
     const drafted = saved.log.filter((/** @type {any} */ entry) => entry.tick === saved.tick && entry.proposal.kind === 'body').length;
-    const committed = world.bodies.length - drafted;
+    const committed = saved.world.bodies.length - drafted;
     const records = saved.frame.bodies;
     if (records.length !== committed) {
       return 'the frame does not have the ' + committed + ' bodies of this world' + (drafted > 0 ? ' before the ' + drafted + ' drafted at tick ' + saved.tick : '');
     }
     for (let i = 0; i < committed; i = i + 1) {
       const from = records[i];
-      if (!from || typeof from !== 'object' || from.id !== world.bodies[i].id) {
-        return 'frame record ' + i + ' is ' + (from && typeof from === 'object' ? from.id : String(from)) + ' in the save and ' + world.bodies[i].id + ' here';
+      if (!from || typeof from !== 'object' || from.id !== saved.world.bodies[i].id) {
+        return 'frame record ' + i + ' is ' + (from && typeof from === 'object' ? from.id : String(from)) + ' in the save and ' + saved.world.bodies[i].id + ' here';
       }
-      if (!FRAME_RECORD.every((field) => typeof from[field] === 'number')) {
+      if (!FRAME_RECORD.every((field) => Number.isFinite(from[field])) || !(from.hx > 0 && from.hy > 0 && from.hz > 0)) {
         return 'frame record ' + i + ' (' + from.id + ') is not a record of numbers';
       }
     }
@@ -873,8 +877,8 @@ function buildTick(init) {
   function isAction(action) {
     return Boolean(action) && typeof action === 'object' && Number.isInteger(action.remaining) && action.remaining >= 1
       && typeof action.effect === 'string' && Number.isInteger(action.riseQuanta) && action.riseQuanta >= 0
-      && typeof action.aimX === 'number' && typeof action.aimZ === 'number'
-      && (action.otherId === null || typeof action.otherId === 'string') && typeof action.speed === 'number';
+      && Number.isFinite(action.aimX) && Number.isFinite(action.aimZ)
+      && (action.otherId === null || typeof action.otherId === 'string') && Number.isFinite(action.speed);
   }
 
   /**
@@ -901,14 +905,20 @@ function buildTick(init) {
     if (!saved.frame || typeof saved.frame !== 'object' || saved.frame.tick !== saved.tick || typeof saved.frame.hash !== 'string' || !Array.isArray(saved.frame.bodies)) {
       return 'the frame is the committed frame at the saved tick';
     }
-    if (!Array.isArray(saved.actions) || !saved.actions.every((/** @type {any} */ entry) => Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string' && world.body(entry[0]) !== undefined && isAction(entry[1]))
+    const invalidWorld = world.restoreProblem(saved.world);
+    if (invalidWorld !== null) {
+      return invalidWorld;
+    }
+    /** @type {Set<string>} */
+    const savedIds = new Set(saved.world.bodies.map((/** @type {{id: string}} */ b) => b.id));
+    if (!Array.isArray(saved.actions) || !saved.actions.every((/** @type {any} */ entry) => Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string' && savedIds.has(entry[0]) && isAction(entry[1]) && (entry[1].otherId === null || savedIds.has(entry[1].otherId)))
       || new Set(saved.actions.map((/** @type {any[]} */ entry) => entry[0])).size !== saved.actions.length) {
       return 'the actions are actor ids, each with an action and its quanta still to run';
     }
     if (!Number.isInteger(saved.pending) || saved.pending < 0) {
       return 'the quanta owed are a whole number';
     }
-    const minds = mindsSaveProblem(world, saved.minds);
+    const minds = mindsSaveProblem(world, saved.minds, savedIds);
     if (minds !== null) {
       return minds;
     }
@@ -937,7 +947,15 @@ function buildTick(init) {
     if (budgeted !== null) {
       return budgeted;
     }
-    return world.restoreProblem(saved.world);
+    let index = world.authoredCount;
+    for (const { proposal } of saved.log) {
+      if (proposal.kind !== 'body') continue;
+      const body = saved.world.bodies[index++];
+      if (!body || body.id !== proposal.id || body.hx !== proposal.hx || body.hy !== proposal.hy || body.hz !== proposal.hz) {
+        return 'the body drafts must match the saved bodies';
+      }
+    }
+    return index === saved.world.bodies.length ? null : 'the save contains a body without a draft';
   }
 
   /**

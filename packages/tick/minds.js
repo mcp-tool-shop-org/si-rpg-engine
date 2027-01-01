@@ -220,9 +220,10 @@ export function saveMinds(world) {
  * anything, and one that threw partway would leave a run half restored.
  * @param {ReturnType<import('./world.js').createWorld>} world
  * @param {any} saved
+ * @param {ReadonlySet<string>} [savedIds] Body ids at the restore point.
  * @returns {string | null}
  */
-export function mindsSaveProblem(world, saved) {
+export function mindsSaveProblem(world, saved, savedIds) {
   const minds = world.minds || [];
   if (!saved || typeof saved !== 'object' || !Array.isArray(saved.met) || !Array.isArray(saved.sight)) {
     return 'the minds are each goal\'s met quantum and what each mind saw';
@@ -236,7 +237,7 @@ export function mindsSaveProblem(world, saved) {
   for (const entry of saved.sight) {
     const fits = Array.isArray(entry) && entry.length === 2 && minds.some((mind) => mind.body === entry[0]) && Array.isArray(entry[1])
       && entry[1].every((/** @type {unknown} */ seen) => {
-        if (!Array.isArray(seen) || seen.length !== 2 || typeof seen[0] !== 'string' || !world.body(seen[0])) {
+        if (!Array.isArray(seen) || seen.length !== 2 || typeof seen[0] !== 'string' || !(savedIds ? savedIds.has(seen[0]) : world.body(seen[0]))) {
           return false;
         }
         const record = seen[1];

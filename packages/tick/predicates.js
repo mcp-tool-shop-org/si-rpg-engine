@@ -150,7 +150,7 @@ function volumeClear(actor, x, y, z, world) {
  */
 function admitClimb(intent, actor, world, rule, busy) {
   const point = intent.target;
-  if (!point || !('x' in point) || typeof point.x !== 'number' || typeof point.z !== 'number') {
+  if (!point || typeof point !== 'object' || !('x' in point) || !Number.isFinite(point.x) || !Number.isFinite(point.z)) {
     return { ok: false, reason: 'target must be a point' };
   }
   if (busy.has(actor.id)) {
@@ -278,7 +278,7 @@ function admitRelease(intent, actor, world, rule) {
     return { ok: false, reason: 'nothing is carried' };
   }
   const point = intent.target;
-  if (!point || !('x' in point) || typeof point.x !== 'number' || typeof point.z !== 'number') {
+  if (!point || typeof point !== 'object' || !('x' in point) || !Number.isFinite(point.x) || !Number.isFinite(point.z)) {
     return { ok: false, reason: 'target must be a point' };
   }
   const dx = point.x - actor.x;
@@ -474,7 +474,7 @@ export function admitIntent(intent, world, rules, retired, scheduled) {
     distance = rule.maxDistance;
   } else {
     const point = intent.target;
-    if (!point || !('x' in point) || typeof point.x !== 'number' || typeof point.z !== 'number') {
+    if (!point || typeof point !== 'object' || !('x' in point) || !Number.isFinite(point.x) || !Number.isFinite(point.z)) {
       return { ok: false, reason: 'target must be a point' };
     }
     const dx = point.x - actor.x;

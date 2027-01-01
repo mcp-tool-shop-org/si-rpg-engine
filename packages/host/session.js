@@ -29,6 +29,7 @@ export function createSession(scene, law) {
     colliders: scene.colliders,
     zones: scene.zones,
     heightfield: scene.heightfield,
+    mesh: scene.mesh,
     name: scene.name,
     minds: scene.minds,
   } : fixtureWorld(), law);

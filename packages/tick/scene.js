@@ -109,6 +109,11 @@ export function validateScene(value) {
         return { ok: false, reason: 'body ' + body.id + ' needs a finite ' + key };
       }
     }
+    for (const key of ['hx', 'hy', 'hz']) {
+      if (!(/** @type {number} */ (body[key]) > 0)) {
+        return { ok: false, reason: 'body ' + body.id + ' needs a positive ' + key };
+      }
+    }
     for (const key of BODY_OPTIONAL) {
       if (body[key] !== undefined && (typeof body[key] !== 'number' || !Number.isFinite(/** @type {number} */ (body[key])))) {
         return { ok: false, reason: 'body ' + body.id + ' needs a finite ' + key };
