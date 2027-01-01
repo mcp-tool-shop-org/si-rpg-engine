@@ -4,6 +4,7 @@
 // tick's own collider, not a judgment.
 
 import { readFileSync } from 'node:fs';
+import { catalogPath } from '../tool/catalog.js';
 import { DT } from './world.js';
 
 /** The character controller's step height. A shorter rise is a move. */
@@ -49,13 +50,13 @@ export const RELEASE_MARGIN_STEPS = 4;
  * @returns {{ rules: Map<string, IntentRule>, retired: Set<string> }}
  */
 export function loadIntentRules() {
-  const index = JSON.parse(readFileSync('predicates/intents/index.json', 'utf8'));
+  const index = JSON.parse(readFileSync(catalogPath('predicates/intents/index.json'), 'utf8'));
   /** @type {Set<string>} */
   const retired = new Set(Array.isArray(index.retired) ? index.retired : []);
   /** @type {Map<string, IntentRule>} */
   const rules = new Map();
   for (const file of index.rules) {
-    const rule = JSON.parse(readFileSync('predicates/intents/' + file, 'utf8'));
+    const rule = JSON.parse(readFileSync(catalogPath('predicates/intents/' + file), 'utf8'));
     if (!retired.has(rule.verb)) {
       if (!rule.effect) {
         rule.effect = 'drive';

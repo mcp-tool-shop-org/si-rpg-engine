@@ -21,8 +21,7 @@ const CLOSURE = {
 
 const WITH_PHYSICS = new Set(['tick', 'host', 'load']);
 
-// The bins chdir three levels up from packages/<name>/bin, which is the stage
-// root. host --world reads worlds/index.json there. load world writes it.
+// The host reads the packaged world index until load creates a caller-local catalog.
 const WITH_WORLDS = new Set(['host', 'load']);
 
 /** @type {Record<string, Record<string, string>>} */

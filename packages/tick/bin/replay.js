@@ -21,9 +21,7 @@
 // and exits 1. A malformed bundle is refused with the field and exits 2.
 
 import { readFileSync } from 'node:fs';
-import { chdir } from 'node:process';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { useCliCatalog } from '../../tool/catalog.js';
 import { isBundle, readBundle, replayBundle } from '../bundle.js';
 import { replay } from '../replay.js';
 import { loadIntentRules } from '../predicates.js';
@@ -32,17 +30,14 @@ import { guard } from '../../tool/guard.js';
 
 guard('replay <log.json | name.bundle.json>');
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const file = process.argv[2];
 if (!file) {
   process.stderr.write('usage: replay <log.json | name.bundle.json>\n');
   process.exit(2);
 }
-// A bundle names its own path from the caller's directory; a log's path has
-// always been read from the repository root.
-const path = file.endsWith('.bundle.json') ? resolve(file) : resolve(root, file);
+const path = file;
 const saved = file.endsWith('.bundle.json') ? { bundle: true } : JSON.parse(readFileSync(path, 'utf8'));
-chdir(root);
+useCliCatalog();
 if (isBundle(saved)) {
   // A malformed bundle is refused with what is wrong, before anything runs.
   /** @type {import('../bundle.js').Bundle} */

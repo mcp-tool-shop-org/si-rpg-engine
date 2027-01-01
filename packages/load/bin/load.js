@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// load: admit or retire a verb between sessions. Runs from the repository root.
+// load: admit or retire a verb between sessions.
 //
 //   load admit <draft.json>
 //   load retire <verb>
@@ -16,9 +16,7 @@
 // report goes to stderr; stdout stays the load hash alone, as before.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { chdir } from 'node:process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { catalogPath, useCliCatalog } from '../../tool/catalog.js';
 import { considerDraft, retireVerb } from '../admit.js';
 import { loadHazards } from '../suite.js';
 import { considerWorld } from '../world.js';
@@ -28,13 +26,12 @@ import { guard } from '../../tool/guard.js';
 
 guard('load admit <draft.json> | load retire <verb> | load world <world.json>');
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-chdir(root);
 
-const INDEX = 'predicates/intents/index.json';
 const args = process.argv.slice(2);
 const command = args[0];
 const subject = args[1];
+useCliCatalog(Boolean(subject) && ['admit', 'retire', 'world'].includes(command));
+const INDEX = catalogPath('predicates/intents/index.json');
 
 function readIndex() {
   const index = JSON.parse(readFileSync(INDEX, 'utf8'));
@@ -48,7 +45,7 @@ if (command === 'admit' && subject) {
     process.stderr.write('refused: ' + result.reason + '\n');
     process.exit(1);
   }
-  writeFileSync('predicates/intents/' + result.rule.verb + '.json', JSON.stringify(result.rule, null, 2) + '\n');
+  writeFileSync(catalogPath('predicates/intents/' + result.rule.verb + '.json'), JSON.stringify(result.rule, null, 2) + '\n');
   writeFileSync(INDEX, JSON.stringify(result.index, null, 2) + '\n');
   process.stdout.write('admitted ' + result.rule.verb + '\n');
 } else if (command === 'retire' && subject) {
@@ -74,7 +71,7 @@ if (command === 'admit' && subject) {
     process.exit(1);
   }
   const hash = considered.hash;
-  const indexPath = 'worlds/index.json';
+  const indexPath = catalogPath('worlds/index.json');
   /** @type {{ worlds: Record<string, string> }} */
   let index = { worlds: {} };
   try {

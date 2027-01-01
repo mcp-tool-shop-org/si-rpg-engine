@@ -7,6 +7,7 @@
 // declares.
 
 import { readFileSync } from 'node:fs';
+import { catalogPath } from '../tool/catalog.js';
 import { BELIEF_TEXT_LIMIT } from './memory.js';
 import { subjectKind, subjectText } from './subject.js';
 
@@ -21,7 +22,7 @@ let table = null;
 
 export function beliefKeys() {
   if (!table) {
-    table = JSON.parse(readFileSync('predicates/beliefs/keys.json', 'utf8'));
+    table = JSON.parse(readFileSync(catalogPath('predicates/beliefs/keys.json'), 'utf8'));
   }
   return /** @type {Record<string, BeliefKey>} */ (table);
 }
