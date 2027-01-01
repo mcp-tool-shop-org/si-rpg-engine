@@ -144,9 +144,9 @@ export function createWorld(init, law) {
     hx: b.hx, hy: b.hy, hz: b.hz,
   }));
   const shapeId = init.shape === 'capsule' ? 1 : 0;
-  /** @type {Array<StaticCollider & { qx: number, qy: number, qz: number, qw: number }>} */
   // A draft appends to the authored prefix. Saves may have a different tail.
   const authoredCount = bodies.length;
+  /** @type {Array<StaticCollider & { qx: number, qy: number, qz: number, qw: number }>} */
   const colliders = init.colliders.map((c) => ({
     id: c.id, minX: c.minX, maxX: c.maxX, minY: c.minY, maxY: c.maxY, minZ: c.minZ, maxZ: c.maxZ,
     qx: typeof c.qx === 'number' ? c.qx : 0,
