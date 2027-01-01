@@ -145,6 +145,8 @@ export function createWorld(init, law) {
   }));
   const shapeId = init.shape === 'capsule' ? 1 : 0;
   /** @type {Array<StaticCollider & { qx: number, qy: number, qz: number, qw: number }>} */
+  // A draft appends to the authored prefix. Saves may have a different tail.
+  const authoredCount = bodies.length;
   const colliders = init.colliders.map((c) => ({
     id: c.id, minX: c.minX, maxX: c.maxX, minY: c.minY, maxY: c.maxY, minZ: c.minZ, maxZ: c.maxZ,
     qx: typeof c.qx === 'number' ? c.qx : 0,
@@ -638,7 +640,7 @@ export function createWorld(init, law) {
   }
 
   /**
-   * @typedef {{ id: string, x: number, y: number, z: number, vx: number, vy: number, vz: number, qx: number, qy: number, qz: number, qw: number, wx: number, wy: number, wz: number, solverMode: number | null }} SavedBody
+   * @typedef {{ id: string, x: number, y: number, z: number, vx: number, vy: number, vz: number, qx: number, qy: number, qz: number, qw: number, wx: number, wy: number, wz: number, hx: number, hy: number, hz: number, solverMode: number | null }} SavedBody
    * @typedef {{ binary: string, digest: string, bytes: Uint8Array }} SolverImage
    * @typedef {{ binary: string, digest: string, pages: Uint8Array, data: Uint8Array }} SparseSolverImage
    * @typedef {{ worldId: number, bodies: SavedBody[], lifted: string[], carried: Array<[string, string]>, image: SolverImage | null }} WorldSave
@@ -654,6 +656,7 @@ export function createWorld(init, law) {
         return {
           id: b.id, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz,
           qx: b.qx, qy: b.qy, qz: b.qz, qw: b.qw, wx: b.wx, wy: b.wy, wz: b.wz,
+          hx: b.hx, hy: b.hy, hz: b.hz,
           solverMode: typeof tagged.solverMode === 'number' ? tagged.solverMode : null,
         };
       }),
@@ -710,19 +713,28 @@ export function createWorld(init, law) {
    * @returns {string | null}
    */
   function restoreProblem(saved) {
-    if (!saved || typeof saved !== 'object' || !Array.isArray(saved.bodies) || saved.bodies.length !== bodies.length) {
-      return 'the save does not have the ' + bodies.length + ' bodies of this world';
+    if (!saved || typeof saved !== 'object' || !Array.isArray(saved.bodies) || saved.bodies.length < authoredCount) {
+      return 'the save does not have the ' + authoredCount + ' bodies of this world';
     }
-    for (let i = 0; i < bodies.length; i = i + 1) {
+    const ids = new Set();
+    for (let i = 0; i < saved.bodies.length; i = i + 1) {
       const from = saved.bodies[i];
-      if (!from || typeof from !== 'object' || from.id !== bodies[i].id) {
+      if (i < authoredCount && (!from || typeof from !== 'object' || from.id !== bodies[i].id)) {
         return 'body ' + i + ' is ' + (from && typeof from === 'object' ? from.id : String(from)) + ' in the save and ' + bodies[i].id + ' here';
+      }
+      if (!from || typeof from.id !== 'string' || !from.id || ids.has(from.id)) {
+        return 'a saved body needs a unique id';
+      }
+      ids.add(from.id);
+      if (![from.hx, from.hy, from.hz].every((v) => Number.isFinite(v) && v > 0)
+        || (i < authoredCount && (from.hx !== bodies[i].hx || from.hy !== bodies[i].hy || from.hz !== bodies[i].hz))) {
+        return 'invalid saved body extents for ' + from.id;
       }
       if (!RECORD.every((field) => typeof from[field] === 'number') || !(from.solverMode === null || typeof from.solverMode === 'number')) {
         return 'body ' + i + ' (' + from.id + ') is not a record of numbers';
       }
     }
-    const ids = new Set(bodies.map((b) => b.id));
+
     if (!Array.isArray(saved.lifted) || !saved.lifted.every((/** @type {unknown} */ id) => typeof id === 'string' && ids.has(id))) {
       return 'the lifted bodies are body ids of this world';
     }
@@ -758,8 +770,14 @@ export function createWorld(init, law) {
       productId = saved.worldId;
       hold(productId);
     }
-    for (let i = 0; i < bodies.length; i = i + 1) {
+    bodies.length = saved.bodies.length;
+    for (let i = 0; i < saved.bodies.length; i = i + 1) {
       const from = saved.bodies[i];
+      if (i >= authoredCount) {
+        bodies[i] = { id: from.id, hx: from.hx, hy: from.hy, hz: from.hz, x: from.x, y: from.y, z: from.z,
+          vx: from.vx, vy: from.vy, vz: from.vz, qx: from.qx, qy: from.qy, qz: from.qz, qw: from.qw,
+          wx: from.wx, wy: from.wy, wz: from.wz };
+      }
       const b = /** @type {Body & { solverMode?: number }} */ (bodies[i]);
       b.x = from.x; b.y = from.y; b.z = from.z;
       b.vx = from.vx; b.vy = from.vy; b.vz = from.vz;
@@ -1112,7 +1130,7 @@ export function createWorld(init, law) {
     mindsInstalled: false,
     minds,
     name,
-    bodies, colliders, heightfield, mesh, zones, body, step, segmentHits, overlaps, mixLoad, snapshot, save, saveSparse, restoreProblem, restore, zoneOf, zoneIndex, law: chosen,
+    authoredCount, bodies, colliders, heightfield, mesh, zones, body, step, segmentHits, overlaps, mixLoad, snapshot, save, saveSparse, restoreProblem, restore, zoneOf, zoneIndex, law: chosen,
     lifted, carry, release, sleeping, holds, supportAt, linkIndex,
     /**
      * @param {string} mind
