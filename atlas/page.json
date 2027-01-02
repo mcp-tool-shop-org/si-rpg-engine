@@ -112,7 +112,7 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 15,
       "assigned": 0,
       "changed": 13,
       "moved": 0,
@@ -123,78 +123,34 @@
     "items": [
       {
         "kind": "door",
-        "sentence": "CI's pull request trigger no longer names `.github/workflows/ci.yml`, `atlas/**`, `codecov.yml`, `fixtures/**`, `fuzz/**`, `harness/**`, `package-lock.json`, `package.json`, `packages/**`, `predicates/**`, `solver/**`, `tools/**`, `tsconfig.json` and `worlds/**`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also runs tools/verify-archives.test.mjs.",
+        "sentence": "CI now also runs solver/src/law/tests/ccd_and_s1.rs, solver/src/law/tests/f2_kcc.rs, solver/src/law/tests/f3_f5_push.rs and 2 more.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "tools/verify-archives.test.mjs"
+          "solver/src/law/tests/ccd_and_s1.rs",
+          "solver/src/law/tests/f2_kcc.rs",
+          "solver/src/law/tests/f3_f5_push.rs",
+          "solver/src/law/tests/f4_retry.rs",
+          "solver/src/law/tests/switch.rs"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release now also runs harness/binding.test.js, harness/bundle.test.js, harness/caps.test.js and 51 more.",
+        "sentence": "CI no longer runs solver/src/rapier_law.rs.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "solver/src/rapier_law.rs"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release now also runs solver/src/law/tests/ccd_and_s1.rs, solver/src/law/tests/f2_kcc.rs, solver/src/law/tests/f3_f5_push.rs and 2 more.",
         "subjects": [
           ".github/workflows/release.yml",
-          "harness/binding.test.js",
-          "harness/bundle.test.js",
-          "harness/caps.test.js",
-          "harness/check.js",
-          "harness/check.test.js",
-          "harness/course.test.js",
-          "harness/golden-gate.test.js",
-          "harness/mesh-refusal.test.js",
-          "harness/mesh.test.js",
-          "harness/outcome.test.js",
-          "harness/product.test.js",
-          "harness/push.test.js",
-          "harness/restore.test.js",
-          "harness/solver.test.js",
-          "harness/soundness.test.js",
-          "harness/source.test.js",
-          "harness/step-up-121.test.js",
-          "harness/surface.test.js",
-          "harness/sweep.test.js",
-          "harness/switch.test.js",
-          "harness/trace.test.js",
-          "packages/bench/coverage.test.js",
-          "packages/bench/finding.test.js",
-          "packages/bench/law.test.js",
-          "packages/bench/model.test.js",
-          "packages/bench/mutants.test.js",
-          "packages/bench/neutral.test.js",
-          "packages/bench/process.test.js",
-          "packages/bench/report.test.js",
-          "packages/bench/rungs.test.js",
-          "packages/bench/source.test.js",
-          "packages/host/host.test.js",
-          "packages/load/load.test.js",
-          "packages/propose/propose.test.js",
-          "packages/propose/record.test.js",
-          "packages/tick/gate.test.js",
-          "packages/tick/load-hash.test.js",
-          "packages/tick/minds.test.js",
-          "packages/tick/order.test.js",
-          "packages/tick/roles.test.js",
-          "packages/tick/scene.test.js",
-          "packages/tick/tick.test.js",
-          "packages/tick/verbs.test.js",
-          "solver/build.rs",
-          "solver/lint.test.js",
-          "solver/source.test.js",
-          "solver/src/kcc.rs",
-          "solver/src/rapier_law.rs",
-          "solver/tests/",
-          "tools/coordinator/check-translations.test.js",
-          "tools/panel.test.js",
-          "tools/prompt.test.js",
-          "tools/stage-release.test.js",
-          "tools/verdicts.test.js"
+          "solver/src/law/tests/ccd_and_s1.rs",
+          "solver/src/law/tests/f2_kcc.rs",
+          "solver/src/law/tests/f3_f5_push.rs",
+          "solver/src/law/tests/f4_retry.rs",
+          "solver/src/law/tests/switch.rs"
         ]
       },
       {
@@ -204,49 +160,61 @@
       },
       {
         "kind": "landing",
-        "sentence": "package.json is now also read by tools/publish-release.sh and tools/verify-archives.test.mjs.",
+        "sentence": "solver/src/law/integrate.rs is now read by packages/bench/plants.js.",
         "subjects": [
-          "package.json",
-          "tools/publish-release.sh",
-          "tools/verify-archives.test.mjs"
+          "solver/src/law/integrate.rs",
+          "packages/bench/plants.js"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "tools/publish-release.sh is now read by tools/verify-archives.test.mjs.",
+        "sentence": "solver/src/law/math.rs is now read by packages/bench/plants.js.",
         "subjects": [
-          "tools/publish-release.sh",
-          "tools/verify-archives.test.mjs"
+          "solver/src/law/math.rs",
+          "packages/bench/plants.js"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "tsconfig.json is now also read by .github/workflows/release.yml.",
+        "sentence": "solver/src/law/mod.rs is now read by packages/bench/plants.js.",
         "subjects": [
-          "tsconfig.json",
-          ".github/workflows/release.yml"
+          "solver/src/law/mod.rs",
+          "packages/bench/plants.js"
         ]
       },
       {
-        "kind": "part",
-        "sentence": "release-tests is a new part, drawn from `tools/*.test.mjs`.",
-        "subjects": [
-          "release-tests"
-        ]
+        "kind": "landing",
+        "sentence": "And 3 more new writers and readers of places.",
+        "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 13 changed content, across 5 parts.",
+        "sentence": "15 files added and 13 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "f6a78553fa7278b8337fec90ca802fae13cfed46",
-      "generatedAt": "2027-01-01T04:38:48.531Z"
+      "commit": "b406b15be4d73c2753cc26cfa4981ef341d5e58b",
+      "generatedAt": "2027-01-01T05:11:12.441Z"
     },
     "unchanged": false
   },
   "changesTogether": [
+    {
+      "a": "packages/host/host.test.js",
+      "b": "packages/host/session.js",
+      "either": 14,
+      "partLabels": [
+        "host",
+        "host"
+      ],
+      "parts": [
+        "host",
+        "host"
+      ],
+      "relation": "inside",
+      "shared": 10
+    },
     {
       "a": "packages/propose/bin/propose.js",
       "b": "packages/propose/seat.js",
@@ -261,21 +229,6 @@
       ],
       "relation": "inside",
       "shared": 10
-    },
-    {
-      "a": "packages/host/host.test.js",
-      "b": "packages/host/session.js",
-      "either": 13,
-      "partLabels": [
-        "host",
-        "host"
-      ],
-      "parts": [
-        "host",
-        "host"
-      ],
-      "relation": "inside",
-      "shared": 9
     },
     {
       "a": "packages/propose/prompt.js",
@@ -326,12 +279,12 @@
   "changesTogetherNote": [
     "2 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 20 source files reach 10 revisions and the floor had fallen; it rises back to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 21 source files reach 10 revisions and the floor had fallen; it rises back to 10 when 25 do."
   ],
   "changesTogetherWithTests": 2,
-  "commit": "b406b15be4d73c2753cc26cfa4981ef341d5e58b",
+  "commit": "598f57c4923838bb93b41c1dedd450c23257cdca",
   "defaultBranch": "main",
-  "derived": "20 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (143), Rust (10), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 11 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).",
+  "derived": "20 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (143), Rust (25), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 11 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).",
   "doors": [
     {
       "checks": [
@@ -427,7 +380,7 @@
         {
           "boundary": "solver",
           "depth": 0,
-          "files": 11
+          "files": 26
         },
         {
           "boundary": "tick",
@@ -494,11 +447,15 @@
         "tools/verify-archives.test.mjs",
         "solver/build.rs",
         "solver/src/kcc.rs",
-        "solver/src/rapier_law.rs",
+        "solver/src/law/tests/ccd_and_s1.rs",
+        "solver/src/law/tests/f2_kcc.rs",
+        "solver/src/law/tests/f3_f5_push.rs",
+        "solver/src/law/tests/f4_retry.rs",
+        "solver/src/law/tests/switch.rs",
         "solver/tests/"
       ],
-      "runsCount": 60,
-      "runsMore": 57,
+      "runsCount": 64,
+      "runsMore": 61,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -595,7 +552,7 @@
         {
           "boundary": "solver",
           "depth": 0,
-          "files": 11
+          "files": 26
         },
         {
           "boundary": "tick",
@@ -659,11 +616,15 @@
         "tools/verdicts.test.js",
         "solver/build.rs",
         "solver/src/kcc.rs",
-        "solver/src/rapier_law.rs",
+        "solver/src/law/tests/ccd_and_s1.rs",
+        "solver/src/law/tests/f2_kcc.rs",
+        "solver/src/law/tests/f3_f5_push.rs",
+        "solver/src/law/tests/f4_retry.rs",
+        "solver/src/law/tests/switch.rs",
         "solver/tests/"
       ],
-      "runsCount": 57,
-      "runsMore": 54,
+      "runsCount": 61,
+      "runsMore": 58,
       "sends": [
         "creates a GitHub release on a tag push"
       ],
@@ -1283,7 +1244,7 @@
         {
           "boundary": "solver",
           "depth": 1,
-          "files": 5
+          "files": 20
         }
       ],
       "runs": [
@@ -1316,7 +1277,7 @@
         {
           "boundary": "solver",
           "depth": 1,
-          "files": 5
+          "files": 20
         }
       ],
       "runs": [
@@ -1349,7 +1310,7 @@
         {
           "boundary": "solver",
           "depth": 1,
-          "files": 5
+          "files": 20
         }
       ],
       "runs": [
@@ -1475,7 +1436,7 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-01T05:11:12.441Z",
+  "generatedAt": "2027-01-02T04:29:11.070Z",
   "limits": [
     "19 imports could not be resolved: `harness/bundle.test.js` imports `../solver/dist/solver.mjs`, which a build generates; `harness/caps.test.js` imports `../solver/dist/solver.mjs`, which a build generates; `harness/corpus.mjs` imports `../solver/dist/solver.mjs`, which a build generates; and 16 more.",
     "2 writes and 7 reads use paths built at run time and are not named here.",
@@ -2471,7 +2432,7 @@
   ],
   "summary": "Deterministic 3D RPG tick: the model proposes, a checker admits, and the host draws committed frames.",
   "summaryFrom": "person",
-  "testFiles": 53,
+  "testFiles": 58,
   "testedBy": {
     "bench": 11,
     "cli-support": 21,
@@ -2479,7 +2440,7 @@
     "host": 3,
     "load": 4,
     "propose": 2,
-    "solver": 5,
+    "solver": 10,
     "tick": 40
   },
   "testedCodeParts": 8,
