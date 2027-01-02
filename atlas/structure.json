@@ -9537,7 +9537,9 @@
           "sequences": []
         },
         {
-          "hash": "d9393491e30b4c7655d0ed3287b0e67259146986605a13ecb8e5e1f86d6f2031",
+          "entry": "rawRequest",
+          "entryRule": 1,
+          "hash": "82fc319fb24ec8a1e5dfbac96eb184faf9318a34788f8d8ab61da2dd0480784d",
           "importOrder": [
             "packages/host/view.js",
             "packages/host/session.js",
@@ -9559,28 +9561,35 @@
             "packages/tick/world.js"
           ],
           "path": "packages/host/host.test.js",
+          "sequences": [],
           "testFramework": "node --test"
         },
         {
-          "hash": "bb1e7c0857822633b8c1e9c040ba4f15a61847b1a5e0eb0948c9d422c75155bd",
+          "hash": "74e90012ae0c3ab4710e0bc104d6e9eb76089c30ec8d5c56bafb4da553df269e",
           "path": "packages/host/package.json"
         },
         {
-          "hash": "2ee179568722298a8e2f72502d984290811d56e657332977c20ece47e88c49dc",
+          "hash": "80627d4904c85b5bc2682f2e93e9b3e3146375aef68267c70f3a4540791e33c1",
           "path": "packages/host/page.html"
         },
         {
           "exports": [
-            "createHostServer"
+            "createHostServer",
+            "isLoopbackHost"
           ],
           "failurePaths": [
             {
+              "in": "checkRequestTrust",
+              "kind": "catch",
+              "line": 84
+            },
+            {
               "in": "createHostServer",
               "kind": "catch",
-              "line": 79
+              "line": 191
             }
           ],
-          "hash": "1528af6fa1418e5a7b0ba0a9d6391899d2d534aec0600d55e8a3cace49f0c3c8",
+          "hash": "b4c34ab12ad9fc850e0f1cf86d580a957146bd8d7773aa9f97ec03720f4a6e54",
           "path": "packages/host/server.js"
         },
         {
@@ -9809,7 +9818,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "0a5853dd5ff107e56cf8f6f5bdf54283d3b2eff3b4a88ba161f2c3bf73ee3226",
+          "hash": "88bfee62c08a931c74fb8fc544a4642a97e3b779fa2827f874a49687e99f4eff",
           "path": "packages/load/package.json"
         },
         {
@@ -13222,12 +13231,13 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 0,
+      "dynamicSpawns": 1,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
       "entryPoints": [
         "packages/tick/bin/play.js",
         "packages/tick/bin/replay.js",
+        "packages/tick/bin/tick.js",
         "packages/tick/tick.js"
       ],
       "externals": 0,
@@ -13554,6 +13564,10 @@
           ],
           "path": "packages/tick/bin/replay.js",
           "sequences": []
+        },
+        {
+          "hash": "ee7c9faafab92f4979a530169f9e6be04a551f8d2710360b0e7aff46f107191a",
+          "path": "packages/tick/bin/tick.js"
         },
         {
           "entry": "replayBundle",
@@ -14448,7 +14462,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "84ada0d94def6927e5339c6f00e95886d0331563d9e356f85cb9f1c4c0a8e256",
+          "hash": "1ec51e4abd6111d00555c03a6f9c0cea9c57c13160061ea9689e64f97aebea04",
           "path": "packages/tick/package.json"
         },
         {
@@ -15890,7 +15904,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "dc49cf7abe101a2dd98241d0822c62d7a7240dd8d0a29bc432e84fa6f83361f5",
+          "hash": "af49018cf7d30abc66bf667168da958d9982ff4ae239c03b64a48f83ea4b87fc",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -15898,7 +15912,7 @@
           "path": ".github/workflows/corpus.yml"
         },
         {
-          "hash": "d22014f93774d8eecc3fc1d9da68c514f594f1ab4ad43d59395b8e78bb70f457",
+          "hash": "dd9daeb8df36d1a58b9b8ade8f2dedcb905b733ad8420b12bffa19958e0bd470",
           "path": ".github/workflows/pages.yml"
         },
         {
@@ -15952,7 +15966,7 @@
   ],
   "doors": [
     {
-      "checksCount": 32,
+      "checksCount": 35,
       "commands": [
         {
           "dir": "",
@@ -16001,6 +16015,22 @@
             "cargo"
           ],
           "step": "Run the law's native tests"
+        },
+        {
+          "dir": "",
+          "job": "engines",
+          "programs": [
+            "cargo"
+          ],
+          "step": "Audit Rust solver lockfile"
+        },
+        {
+          "dir": "",
+          "job": "engines",
+          "programs": [
+            "cargo"
+          ],
+          "step": "Compile Rust fuzz targets"
         },
         {
           "dir": "",
@@ -16130,6 +16160,30 @@
             "node"
           ],
           "step": "Trace the product scene and diff it against the x64 trace"
+        },
+        {
+          "dir": "site",
+          "job": "site",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "site",
+          "programs": [
+            "npm"
+          ],
+          "step": "Audit site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "site",
+          "programs": [
+            "npm"
+          ],
+          "step": "Build site"
         }
       ],
       "elsewhere": [],
@@ -16208,6 +16262,35 @@
               "version": "22"
             }
           ]
+        },
+        {
+          "basis": "declared",
+          "name": "site",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
         }
       ],
       "landings": [],
@@ -16225,12 +16308,20 @@
           "path": "fixtures/solver.sha256"
         },
         {
+          "job": "engines",
+          "path": "fuzz/Cargo.toml"
+        },
+        {
           "job": "arm",
           "path": "harness/arith.mjs"
         },
         {
           "job": "arm",
           "path": "harness/sim.mjs"
+        },
+        {
+          "job": "engines",
+          "path": "solver/Cargo.lock"
         },
         {
           "job": "engines",
@@ -16268,6 +16359,11 @@
           "files": 3
         },
         {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 3
+        },
+        {
           "boundary": "harness",
           "depth": 0,
           "files": 40
@@ -16300,7 +16396,7 @@
         {
           "boundary": "tick",
           "depth": 0,
-          "files": 30
+          "files": 31
         }
       ],
       "readers": [],
@@ -16314,6 +16410,27 @@
           "job": "engines",
           "path": "fixtures/golden.txt",
           "runKind": "checks"
+        },
+        {
+          "job": "engines",
+          "matched": true,
+          "path": "fuzz/fuzz_targets/fuzz_box_step.rs",
+          "runKind": "checks",
+          "via": "cargo check"
+        },
+        {
+          "job": "engines",
+          "matched": true,
+          "path": "fuzz/fuzz_targets/fuzz_mesh_validate.rs",
+          "runKind": "checks",
+          "via": "cargo check"
+        },
+        {
+          "job": "engines",
+          "matched": true,
+          "path": "fuzz/fuzz_targets/fuzz_solver_step.rs",
+          "runKind": "checks",
+          "via": "cargo check"
         },
         {
           "job": "engines",
@@ -16733,6 +16850,21 @@
           "via": "tsc tsconfig.json"
         },
         {
+          "job": "site",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "directory": true,
+          "job": "site",
+          "matched": true,
+          "path": "site/src/",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
           "job": "engines",
           "path": "solver/build.mjs",
           "runKind": "executes"
@@ -16880,7 +17012,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 96,
+      "runsCount": 101,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -16945,6 +17077,7 @@
             "package.json",
             "packages/**",
             "predicates/**",
+            "site/**",
             "solver/**",
             "tools/**",
             "tsconfig.json",
@@ -16965,7 +17098,8 @@
         "actions/setup-node",
         "actions/upload-artifact",
         "codecov/codecov-action",
-        "dtolnay/rust-toolchain"
+        "dtolnay/rust-toolchain",
+        "taiki-e/install-action"
       ],
       "usesWorkflowToken": false
     },
@@ -17185,6 +17319,14 @@
             "npm"
           ],
           "step": "Install site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "build",
+          "programs": [
+            "npm"
+          ],
+          "step": "Audit site dependencies"
         },
         {
           "dir": "site",
@@ -17564,7 +17706,7 @@
         {
           "boundary": "tick",
           "depth": 0,
-          "files": 30
+          "files": 31
         }
       ],
       "readers": [],
@@ -19034,7 +19176,7 @@
       "kind": "command",
       "landings": [],
       "mentions": [],
-      "name": "host",
+      "name": "si-rpg-host",
       "permissions": [],
       "pushes": false,
       "reach": [
@@ -19103,7 +19245,7 @@
       "kind": "command",
       "landings": [],
       "mentions": [],
-      "name": "load",
+      "name": "si-rpg-load",
       "permissions": [],
       "programs": [
         "git"
@@ -19175,7 +19317,7 @@
       "kind": "command",
       "landings": [],
       "mentions": [],
-      "name": "play",
+      "name": "si-rpg-play",
       "permissions": [],
       "pushes": false,
       "reach": [
@@ -19235,7 +19377,7 @@
       "kind": "command",
       "landings": [],
       "mentions": [],
-      "name": "replay",
+      "name": "si-rpg-replay",
       "permissions": [],
       "programs": [
         "git"
@@ -19270,6 +19412,48 @@
       "runs": [
         {
           "path": "packages/tick/bin/replay.js",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "uses": [],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "packages/tick/package.json",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "tick",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "tick",
+          "depth": 0,
+          "files": 1
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "packages/tick/bin/tick.js",
           "runKind": "executes"
         }
       ],
@@ -19409,8 +19593,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "598f57c4923838bb93b41c1dedd450c23257cdca",
-    "tracked": 964
+    "commit": "e44d96ec28805ebea9485f578ded2e7fa027ec8f",
+    "tracked": 965
   },
   "landings": [
     {
@@ -20764,6 +20948,16 @@
     {
       "readers": [
         {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "fuzz/Cargo.toml",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "fuzz/Cargo.toml",
           "call": "configuration",
           "confidence": "config"
@@ -21546,6 +21740,11 @@
           "confidence": "text"
         },
         {
+          "by": "packages/tick/bin/tick.js",
+          "call": "literal",
+          "confidence": "ast"
+        },
+        {
           "by": "packages/tick/tick.test.js",
           "call": "literal",
           "confidence": "ast",
@@ -21593,6 +21792,11 @@
           "fromTests": true
         },
         {
+          "by": "packages/tick/bin/tick.js",
+          "call": "literal",
+          "confidence": "ast"
+        },
+        {
           "by": "packages/tick/gate.test.js",
           "call": "literal",
           "confidence": "ast",
@@ -21603,9 +21807,27 @@
           "call": "literal",
           "confidence": "ast",
           "fromTests": true
+        },
+        {
+          "by": "tools/stage-release.test.js",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "packages/tick/bin/replay.js",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tools/stage-release.test.js",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "packages/tick/bin/tick.js",
       "writers": []
     },
     {
@@ -22150,6 +22372,18 @@
     {
       "readers": [
         {
+          "by": "packages/host/host.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/styles/starlight-custom.css",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "packages/bench/costs.js",
           "call": "literal",
           "confidence": "ast"
@@ -22195,6 +22429,10 @@
     },
     {
       "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        },
         {
           "by": "packages/bench/coverage.test.js",
           "call": "literal",
@@ -22951,7 +23189,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "roleFrom": "door CI, job site, step Install site dependencies: npm ci in site",
       "version": "0.0.1"
     }
   ],
@@ -23313,7 +23551,7 @@
       "path": "site/src/styles/global.css"
     },
     {
-      "hash": "caf3bea3424477e9528b80490e442ff4fad4ccc7562df9457497382c5bd62339",
+      "hash": "013729c9a559aee0d0cd8311fb2c62f5252b737c12e29216a22081ec19828021",
       "path": "site/src/styles/starlight-custom.css"
     },
     {
@@ -23504,7 +23742,7 @@
     {
       "entry": "pack",
       "entryRule": 1,
-      "hash": "3b3b3564b7942b2b1ee1d9643fb7b6ce94303b42e6b8a4db29c8d480c3e25bd1",
+      "hash": "f9cdff76362425617ff39a3bd9ccaf4928ed9df8a957aae73b0a6ac41a744668",
       "importsFiles": [
         "tools/stage-release.mjs"
       ],
@@ -23515,6 +23753,8 @@
         "packages/host/view.js",
         "packages/load/bin/load.js",
         "packages/tick/bin/play.js",
+        "packages/tick/bin/replay.js",
+        "packages/tick/bin/tick.js",
         "packages/tick/tick.js",
         "packages/tool/guard.js"
       ],

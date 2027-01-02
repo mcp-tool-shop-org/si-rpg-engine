@@ -9,7 +9,7 @@
     "node": ">=20"
   },
   "bin": {
-    "load": "./bin/load.js"
+    "si-rpg-load": "./bin/load.js"
   },
   "exports": {
     ".": "./world.js",

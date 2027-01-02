@@ -9,7 +9,7 @@
     "node": ">=20"
   },
   "bin": {
-    "host": "./bin/host.js"
+    "si-rpg-host": "./bin/host.js"
   },
   "exports": {
     ".": "./session.js",

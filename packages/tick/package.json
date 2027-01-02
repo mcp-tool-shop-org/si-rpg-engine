@@ -9,8 +9,9 @@
     "node": ">=20"
   },
   "bin": {
-    "play": "./bin/play.js",
-    "replay": "./bin/replay.js"
+    "tick": "./bin/tick.js",
+    "si-rpg-play": "./bin/play.js",
+    "si-rpg-replay": "./bin/replay.js"
   },
   "exports": {
     ".": "./tick.js",

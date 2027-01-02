@@ -24,6 +24,11 @@ test('staged play, replay and load share the caller directory and preserve insta
     assert.ok(existsSync(join(dir, 'my log.json')));
     const replay = run('tick', 'replay', ['my log.json']);
     assert.equal(replay.status, 0, replay.stderr);
+    const tickHelp = run('tick', 'tick', ['--help']);
+    assert.equal(tickHelp.status, 0, tickHelp.stderr);
+    assert.match(tickHelp.stdout, /usage: tick <play \| replay>/);
+    const tickReplay = run('tick', 'tick', ['replay', 'my log.json']);
+    assert.equal(tickReplay.status, 0, tickReplay.stderr);
     const index = join('predicates', 'intents', 'index.json');
     const original = readFileSync(join(install, 'load', index), 'utf8');
     const retired = run('load', 'load', ['retire', 'move']);
@@ -75,11 +80,17 @@ test('the stage keeps the relative layout and leaves tests out', () => {
       assert.equal(existsSync(join(dest, name, '.npmignore')), true, name);
     }
     const tick = JSON.parse(readFileSync(join(dest, 'tick', 'package.json'), 'utf8'));
-    assert.equal(tick.bin.play, './packages/tick/bin/play.js');
+    assert.equal(tick.bin.tick, './packages/tick/bin/tick.js');
+    assert.equal(tick.bin['si-rpg-play'], './packages/tick/bin/play.js');
+    assert.equal(tick.bin['si-rpg-replay'], './packages/tick/bin/replay.js');
+    assert.equal(tick.bin.play, undefined);
+    assert.equal(tick.bin.replay, undefined);
     const host = JSON.parse(readFileSync(join(dest, 'host', 'package.json'), 'utf8'));
-    assert.equal(host.bin.host, './packages/host/bin/host.js');
+    assert.equal(host.bin['si-rpg-host'], './packages/host/bin/host.js');
+    assert.equal(host.bin.host, undefined);
     const load = JSON.parse(readFileSync(join(dest, 'load', 'package.json'), 'utf8'));
-    assert.equal(load.bin.load, './packages/load/bin/load.js');
+    assert.equal(load.bin['si-rpg-load'], './packages/load/bin/load.js');
+    assert.equal(load.bin.load, undefined);
   } finally {
     rmSync(dest, { recursive: true, force: true });
   }
@@ -129,7 +140,9 @@ test('the tick stage packed inside this repo keeps the solver', () => {
     stageRelease(root, dest);
     const manifest = JSON.parse(readFileSync(join(dest, 'tick', 'package.json'), 'utf8'));
     assert.equal(manifest.exports['.'], './packages/tick/tick.js');
-    assert.equal(manifest.bin.play, './packages/tick/bin/play.js');
+    assert.equal(manifest.bin.tick, './packages/tick/bin/tick.js');
+    assert.equal(manifest.bin['si-rpg-play'], './packages/tick/bin/play.js');
+    assert.equal(manifest.bin['si-rpg-replay'], './packages/tick/bin/replay.js');
     assert.equal(manifest.files, undefined);
     const packed = pack(join(dest, 'tick'));
     const files = packed[0].files.map((/** @type {{ path: string }} */ file) => file.path);

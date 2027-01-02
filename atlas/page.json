@@ -26,7 +26,7 @@
       "partLabel": "cli-support"
     },
     {
-      "doors": 14,
+      "doors": 15,
       "importedBy": [
         "bench",
         "harness",
@@ -112,74 +112,69 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 15,
+      "added": 1,
       "assigned": 0,
-      "changed": 13,
+      "changed": 10,
       "moved": 0,
-      "parts": 5,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "CI now also runs solver/src/law/tests/ccd_and_s1.rs, solver/src/law/tests/f2_kcc.rs, solver/src/law/tests/f3_f5_push.rs and 2 more.",
+        "sentence": "CI's push trigger now also names `site/**`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also runs site/astro.config.mjs and site/src/.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "solver/src/law/tests/ccd_and_s1.rs",
-          "solver/src/law/tests/f2_kcc.rs",
-          "solver/src/law/tests/f3_f5_push.rs",
-          "solver/src/law/tests/f4_retry.rs",
-          "solver/src/law/tests/switch.rs"
+          "site/astro.config.mjs",
+          "site/src/"
         ]
       },
       {
         "kind": "door",
-        "sentence": "CI no longer runs solver/src/rapier_law.rs.",
+        "sentence": "CI now also checks fuzz/fuzz_targets/fuzz_box_step.rs, fuzz/fuzz_targets/fuzz_mesh_validate.rs and fuzz/fuzz_targets/fuzz_solver_step.rs.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "solver/src/rapier_law.rs"
+          "fuzz/fuzz_targets/fuzz_box_step.rs",
+          "fuzz/fuzz_targets/fuzz_mesh_validate.rs",
+          "fuzz/fuzz_targets/fuzz_solver_step.rs"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release now also runs solver/src/law/tests/ccd_and_s1.rs, solver/src/law/tests/f2_kcc.rs, solver/src/law/tests/f3_f5_push.rs and 2 more.",
-        "subjects": [
-          ".github/workflows/release.yml",
-          "solver/src/law/tests/ccd_and_s1.rs",
-          "solver/src/law/tests/f2_kcc.rs",
-          "solver/src/law/tests/f3_f5_push.rs",
-          "solver/src/law/tests/f4_retry.rs",
-          "solver/src/law/tests/switch.rs"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 1 more change to a door.",
+        "sentence": "And 9 more changes to doors.",
         "subjects": []
       },
       {
         "kind": "landing",
-        "sentence": "solver/src/law/integrate.rs is now read by packages/bench/plants.js.",
+        "sentence": "fuzz/Cargo.toml is now read by .github/workflows/ci.yml.",
         "subjects": [
-          "solver/src/law/integrate.rs",
-          "packages/bench/plants.js"
+          "fuzz/Cargo.toml",
+          ".github/workflows/ci.yml"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "solver/src/law/math.rs is now read by packages/bench/plants.js.",
+        "sentence": "packages/tick/bin/play.js is now also read by packages/tick/bin/tick.js.",
         "subjects": [
-          "solver/src/law/math.rs",
-          "packages/bench/plants.js"
+          "packages/tick/bin/play.js",
+          "packages/tick/bin/tick.js"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "solver/src/law/mod.rs is now read by packages/bench/plants.js.",
+        "sentence": "packages/tick/bin/replay.js is now also read by packages/tick/bin/tick.js and tools/stage-release.test.js.",
         "subjects": [
-          "solver/src/law/mod.rs",
-          "packages/bench/plants.js"
+          "packages/tick/bin/replay.js",
+          "packages/tick/bin/tick.js",
+          "tools/stage-release.test.js"
         ]
       },
       {
@@ -189,32 +184,17 @@
       },
       {
         "kind": "counts",
-        "sentence": "15 files added and 13 changed content, across 5 parts.",
+        "sentence": "1 file added and 10 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "b406b15be4d73c2753cc26cfa4981ef341d5e58b",
-      "generatedAt": "2027-01-01T05:11:12.441Z"
+      "commit": "598f57c4923838bb93b41c1dedd450c23257cdca",
+      "generatedAt": "2027-01-02T04:29:11.070Z"
     },
     "unchanged": false
   },
   "changesTogether": [
-    {
-      "a": "packages/host/host.test.js",
-      "b": "packages/host/session.js",
-      "either": 14,
-      "partLabels": [
-        "host",
-        "host"
-      ],
-      "parts": [
-        "host",
-        "host"
-      ],
-      "relation": "inside",
-      "shared": 10
-    },
     {
       "a": "packages/propose/bin/propose.js",
       "b": "packages/propose/seat.js",
@@ -244,6 +224,21 @@
       ],
       "relation": "inside",
       "shared": 9
+    },
+    {
+      "a": "packages/host/host.test.js",
+      "b": "packages/host/session.js",
+      "either": 15,
+      "partLabels": [
+        "host",
+        "host"
+      ],
+      "parts": [
+        "host",
+        "host"
+      ],
+      "relation": "inside",
+      "shared": 10
     },
     {
       "a": "packages/bench/bench.js",
@@ -282,9 +277,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 21 source files reach 10 revisions and the floor had fallen; it rises back to 10 when 25 do."
   ],
   "changesTogetherWithTests": 2,
-  "commit": "598f57c4923838bb93b41c1dedd450c23257cdca",
+  "commit": "e44d96ec28805ebea9485f578ded2e7fa027ec8f",
   "defaultBranch": "main",
-  "derived": "20 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (143), Rust (25), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 19 doors; the busiest is CI, which reaches 11 parts. It deploys a site to GitHub Pages. People run host, load, play and replay. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).",
+  "derived": "20 parts, mostly JSON data (619 files) and Markdown (108); code in JavaScript (144), Rust (25), TypeScript (3), shell (3), CSS (2), Astro (1) and HTML (1). Work enters through 20 doors; the busiest is CI, which reaches 12 parts. It deploys a site to GitHub Pages. People run si-rpg-host, si-rpg-load, si-rpg-play, si-rpg-replay and tick. fuzz_box_step, fuzz_mesh_validate and fuzz_solver_step are commands built from fuzz (nothing ships them). bench, host, load, play, propose, replay and write-golden are commands of a private package (nothing ships them).",
   "doors": [
     {
       "checks": [
@@ -292,6 +287,9 @@
         "fixtures/golden.txt",
         "harness/arith.mjs",
         "harness/sim.mjs",
+        "fuzz/fuzz_targets/fuzz_box_step.rs",
+        "fuzz/fuzz_targets/fuzz_mesh_validate.rs",
+        "fuzz/fuzz_targets/fuzz_solver_step.rs",
         "harness/behaviour.mjs",
         "harness/corpus.mjs",
         "harness/events.mjs",
@@ -321,8 +319,8 @@
         "tools/stage-release.mjs",
         "tools/verdicts.js"
       ],
-      "checksCount": 32,
-      "checksMore": 106,
+      "checksCount": 35,
+      "checksMore": 110,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
       "landings": [],
@@ -349,6 +347,11 @@
         },
         {
           "boundary": "frame",
+          "depth": 0,
+          "files": 3
+        },
+        {
+          "boundary": "fuzz",
           "depth": 0,
           "files": 3
         },
@@ -385,7 +388,7 @@
         {
           "boundary": "tick",
           "depth": 0,
-          "files": 30
+          "files": 31
         }
       ],
       "runs": [
@@ -445,6 +448,8 @@
         "tools/stage-release.test.js",
         "tools/verdicts.test.js",
         "tools/verify-archives.test.mjs",
+        "site/astro.config.mjs",
+        "site/src/",
         "solver/build.rs",
         "solver/src/kcc.rs",
         "solver/src/law/tests/ccd_and_s1.rs",
@@ -454,15 +459,15 @@
         "solver/src/law/tests/switch.rs",
         "solver/tests/"
       ],
-      "runsCount": 64,
-      "runsMore": 61,
+      "runsCount": 66,
+      "runsMore": 64,
       "sends": [
         "uploads coverage to Codecov"
       ],
       "stages": [],
       "triggers": [
         "on a pull request",
-        "on a push to main touching 14 paths",
+        "on a push to main touching 15 paths",
         "or by hand"
       ],
       "untracked": "solver/dist/, which is not tracked"
@@ -504,7 +509,7 @@
         "tools/verdicts.js"
       ],
       "checksCount": 33,
-      "checksMore": 107,
+      "checksMore": 108,
       "file": ".github/workflows/release.yml",
       "id": ".github/workflows/release.yml",
       "landings": [],
@@ -557,7 +562,7 @@
         {
           "boundary": "tick",
           "depth": 0,
-          "files": 30
+          "files": 31
         }
       ],
       "runs": [
@@ -889,47 +894,6 @@
       "unshipped": true
     },
     {
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": "packages/host/package.json",
-      "id": "packages/host/package.json#host",
-      "kind": "command",
-      "landings": [],
-      "name": "host",
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "host",
-          "depth": 0,
-          "files": 3
-        },
-        {
-          "boundary": "cli-support",
-          "depth": 1,
-          "files": 2
-        },
-        {
-          "boundary": "tick",
-          "depth": 1,
-          "files": 14
-        },
-        {
-          "boundary": "frame",
-          "depth": 2,
-          "files": 2
-        }
-      ],
-      "runs": [
-        "packages/host/bin/host.js"
-      ],
-      "runsCount": 1,
-      "runsMore": 0,
-      "sends": [],
-      "stages": [],
-      "triggers": []
-    },
-    {
       "builtFrom": "the repository root",
       "checks": [],
       "checksCount": 0,
@@ -980,11 +944,52 @@
       "checks": [],
       "checksCount": 0,
       "checksMore": 0,
-      "file": "packages/load/package.json",
-      "id": "packages/load/package.json#load",
+      "file": "packages/host/package.json",
+      "id": "packages/host/package.json#si-rpg-host",
       "kind": "command",
       "landings": [],
-      "name": "load",
+      "name": "si-rpg-host",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "host",
+          "depth": 0,
+          "files": 3
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
+        },
+        {
+          "boundary": "tick",
+          "depth": 1,
+          "files": 14
+        },
+        {
+          "boundary": "frame",
+          "depth": 2,
+          "files": 2
+        }
+      ],
+      "runs": [
+        "packages/host/bin/host.js"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "packages/load/package.json",
+      "id": "packages/load/package.json#si-rpg-load",
+      "kind": "command",
+      "landings": [],
+      "name": "si-rpg-load",
       "programs": [
         "git"
       ],
@@ -1108,42 +1113,6 @@
       "unshipped": true
     },
     {
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": "packages/tick/package.json",
-      "id": "packages/tick/package.json#play",
-      "kind": "command",
-      "landings": [],
-      "name": "play",
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "tick",
-          "depth": 0,
-          "files": 13
-        },
-        {
-          "boundary": "cli-support",
-          "depth": 1,
-          "files": 2
-        },
-        {
-          "boundary": "frame",
-          "depth": 2,
-          "files": 2
-        }
-      ],
-      "runs": [
-        "packages/tick/bin/play.js"
-      ],
-      "runsCount": 1,
-      "runsMore": 0,
-      "sends": [],
-      "stages": [],
-      "triggers": []
-    },
-    {
       "builtFrom": "the repository root",
       "checks": [],
       "checksCount": 0,
@@ -1190,10 +1159,46 @@
       "checksCount": 0,
       "checksMore": 0,
       "file": "packages/tick/package.json",
-      "id": "packages/tick/package.json#replay",
+      "id": "packages/tick/package.json#si-rpg-play",
       "kind": "command",
       "landings": [],
-      "name": "replay",
+      "name": "si-rpg-play",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "tick",
+          "depth": 0,
+          "files": 13
+        },
+        {
+          "boundary": "cli-support",
+          "depth": 1,
+          "files": 2
+        },
+        {
+          "boundary": "frame",
+          "depth": 2,
+          "files": 2
+        }
+      ],
+      "runs": [
+        "packages/tick/bin/play.js"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "packages/tick/package.json",
+      "id": "packages/tick/package.json#si-rpg-replay",
+      "kind": "command",
+      "landings": [],
+      "name": "si-rpg-replay",
       "programs": [
         "git"
       ],
@@ -1322,6 +1327,32 @@
       "stages": [],
       "triggers": [],
       "unshipped": true
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "packages/tick/package.json",
+      "id": "packages/tick/package.json#tick",
+      "kind": "command",
+      "landings": [],
+      "name": "tick",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "tick",
+          "depth": 0,
+          "files": 1
+        }
+      ],
+      "runs": [
+        "packages/tick/bin/tick.js"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
     }
   ],
   "duplicates": [],
@@ -1436,7 +1467,7 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T04:29:11.070Z",
+  "generatedAt": "2027-01-02T06:57:17.014Z",
   "limits": [
     "19 imports could not be resolved: `harness/bundle.test.js` imports `../solver/dist/solver.mjs`, which a build generates; `harness/caps.test.js` imports `../solver/dist/solver.mjs`, which a build generates; `harness/corpus.mjs` imports `../solver/dist/solver.mjs`, which a build generates; and 16 more.",
     "2 writes and 7 reads use paths built at run time and are not named here.",
@@ -1446,7 +1477,7 @@
     "9 writes and 1 read go to a temporary directory or a path their caller passes, not to this repository.",
     "2 writes and 6 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "1 read goes to a temporary directory, not to this repository.",
-    "11 commands are built at run time and not followed, 6 of them in tests.",
+    "12 commands are built at run time and not followed, 6 of them in tests.",
     "35 files belong to no part: site/astro.config.mjs, site/package-lock.json, site/package.json and 32 more.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
