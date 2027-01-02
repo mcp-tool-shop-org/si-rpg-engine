@@ -9,11 +9,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { PAGE, PAGES, bundleProblem, bundleText, denseImage, imageSkipped, readBundle, replayBundle, runThrew, sparseImage, sparsePages, writeBundle } from '../packages/tick/bundle.js';
+import { PAGE, PAGES, bundleDir, bundleProblem, bundleText, denseImage, imageSkipped, readBundle, replayBundle, runThrew, sparseImage, sparsePages, writeBundle } from '../packages/tick/bundle.js';
 import { binaryDigest, imageDigest, imageSolver, instantiate } from '../solver/dist/solver.mjs';
 import { makeBundle } from './bundle.mjs';
 import { CORPUS, imageCounts, runCorpus } from './corpus.mjs';
@@ -401,4 +401,58 @@ test('the corpus: the walker stall and the product scene\'s verb-boundary switch
   const stored = readBundle('fixtures/corpus/walker-stall-flat-ground.bundle.json').binary === here;
   assert.deepEqual({ used: imageCounts(results).used, skipped: imageCounts(results).skipped }, stored ? { used: 1, skipped: 0 } : { used: 0, skipped: 1 });
   assert.match(imageCounts(results).line, /^stored images: [01] used, [01] skipped \(recorded on another binary; a fresh image restored instead\)$/);
+});
+
+test('bundleDir uses a private unpredictable directory by default and writeBundle refuses symlink redirection', () => {
+  const saved = process.env.SI_RPG_BUNDLES;
+  try {
+    delete process.env.SI_RPG_BUNDLES;
+    const d1 = bundleDir();
+    const d2 = bundleDir();
+    assert.equal(d1, d2, 'default bundleDir is memoized per process');
+    assert.notEqual(d1, join(tmpdir(), 'si-rpg-bundles'), 'default bundleDir must not use a fixed shared temp path');
+    assert.ok(existsSync(d1) && lstatSync(d1).isDirectory());
+    if (process.platform !== 'win32') {
+      assert.equal(lstatSync(d1).mode & 0o777, 0o700, 'default bundleDir must be 0700 on POSIX');
+    }
+    process.env.SI_RPG_BUNDLES = join(dir, 'explicit-env');
+    assert.equal(bundleDir(), join(dir, 'explicit-env'));
+  } finally {
+    if (saved === undefined) delete process.env.SI_RPG_BUNDLES;
+    else process.env.SI_RPG_BUNDLES = saved;
+  }
+
+  const bundle = makeBundle(stall, { name: 'symlink guard', tick: 10, image: false });
+
+  // 1. Existing regular file is preserved and numbered (-2).
+  const safeSubdir = join(dir, 'numbered-check');
+  const first = writeBundle(bundle, safeSubdir);
+  const second = writeBundle(bundle, safeSubdir);
+  assert.match(first, /symlink-guard\.bundle\.json$/);
+  assert.match(second, /symlink-guard-2\.bundle\.json$/);
+
+  // 2. Symlinked destination directory is refused (junction works unprivileged on Windows).
+  const victimDir = join(dir, 'victim-dir');
+  mkdirSync(victimDir, { recursive: true });
+  const linkDir = join(dir, 'link-dir');
+  symlinkSync(victimDir, linkDir, process.platform === 'win32' ? 'junction' : 'dir');
+  assert.throws(() => writeBundle(bundle, linkDir), /symlinked directory/);
+  assert.deepEqual(readdirSync(victimDir), [], 'nothing written into symlinked victim directory');
+
+  // 3. Dangling file symlink target is refused (when OS permits file symlinks).
+  const fileLinkDir = join(dir, 'file-link-dir');
+  mkdirSync(fileLinkDir, { recursive: true });
+  const victimFile = join(dir, 'victim-file.txt');
+  const danglingLink = join(fileLinkDir, 'symlink-guard.bundle.json');
+  let createdFileLink = false;
+  try {
+    symlinkSync(victimFile, danglingLink, 'file');
+    createdFileLink = true;
+  } catch (err) {
+    if (/** @type {NodeJS.ErrnoException} */ (err)?.code !== 'EPERM') throw err;
+  }
+  if (createdFileLink) {
+    assert.throws(() => writeBundle(bundle, fileLinkDir), /symlink/);
+    assert.equal(existsSync(victimFile), false, 'dangling symlink target must not be created');
+  }
 });
