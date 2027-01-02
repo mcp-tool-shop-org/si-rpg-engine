@@ -179,7 +179,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "host",
-      "qualifyingSourceCommits": 16,
+      "qualifyingSourceCommits": 17,
       "rebaseline": null
     },
     {
@@ -318,12 +318,12 @@
           "propose"
         ]
       },
-      "cohesion": 0.668508,
+      "cohesion": 0.679335,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "tick",
-      "qualifyingSourceCommits": 59,
+      "qualifyingSourceCommits": 61,
       "rebaseline": null
     },
     {
@@ -373,8 +373,8 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 37,
-        "lines": 1077,
+        "commits": 38,
+        "lines": 1118,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -383,8 +383,8 @@
         "path": ".github/workflows/corpus.yml"
       },
       {
-        "commits": 3,
-        "lines": 118,
+        "commits": 4,
+        "lines": 128,
         "path": ".github/workflows/pages.yml"
       },
       {
@@ -468,8 +468,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 131,
-        "lines": 5341,
+        "commits": 132,
+        "lines": 5375,
         "path": "atlas/README.md"
       },
       {
@@ -478,18 +478,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 131,
-        "lines": 20167,
+        "commits": 132,
+        "lines": 20346,
         "path": "atlas/page.json"
       },
       {
-        "commits": 131,
-        "lines": 36542,
+        "commits": 132,
+        "lines": 36837,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 131,
-        "lines": 85000,
+        "commits": 132,
+        "lines": 85715,
         "path": "atlas/structure.json"
       },
       {
@@ -4398,23 +4398,23 @@
         "path": "packages/host/bin/host.js"
       },
       {
-        "commits": 19,
-        "lines": 505,
+        "commits": 20,
+        "lines": 674,
         "path": "packages/host/host.test.js"
       },
       {
-        "commits": 6,
-        "lines": 78,
+        "commits": 7,
+        "lines": 80,
         "path": "packages/host/package.json"
       },
       {
-        "commits": 17,
-        "lines": 720,
+        "commits": 18,
+        "lines": 892,
         "path": "packages/host/page.html"
       },
       {
-        "commits": 2,
-        "lines": 186,
+        "commits": 3,
+        "lines": 298,
         "path": "packages/host/server.js"
       },
       {
@@ -4453,8 +4453,8 @@
         "path": "packages/load/load.test.js"
       },
       {
-        "commits": 6,
-        "lines": 76,
+        "commits": 7,
+        "lines": 78,
         "path": "packages/load/package.json"
       },
       {
@@ -4558,6 +4558,11 @@
         "path": "packages/tick/bin/replay.js"
       },
       {
+        "commits": 1,
+        "lines": 37,
+        "path": "packages/tick/bin/tick.js"
+      },
+      {
         "commits": 9,
         "lines": 1514,
         "path": "packages/tick/bundle.js"
@@ -4593,18 +4598,18 @@
         "path": "packages/tick/load-hash.test.js"
       },
       {
-        "commits": 11,
-        "lines": 666,
+        "commits": 12,
+        "lines": 694,
         "path": "packages/tick/memory.js"
       },
       {
-        "commits": 8,
-        "lines": 617,
+        "commits": 9,
+        "lines": 619,
         "path": "packages/tick/minds.js"
       },
       {
-        "commits": 6,
-        "lines": 532,
+        "commits": 7,
+        "lines": 633,
         "path": "packages/tick/minds.test.js"
       },
       {
@@ -4613,8 +4618,8 @@
         "path": "packages/tick/order.test.js"
       },
       {
-        "commits": 6,
-        "lines": 78,
+        "commits": 7,
+        "lines": 83,
         "path": "packages/tick/package.json"
       },
       {
@@ -4963,8 +4968,8 @@
         "path": "site/src/styles/global.css"
       },
       {
-        "commits": 2,
-        "lines": 10,
+        "commits": 3,
+        "lines": 24,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
@@ -5203,8 +5208,8 @@
         "path": "tools/stage-release.mjs"
       },
       {
-        "commits": 4,
-        "lines": 328,
+        "commits": 5,
+        "lines": 349,
         "path": "tools/stage-release.test.js"
       },
       {
@@ -5248,9 +5253,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2027-01-02T04:29:11.070Z",
+  "generatedAt": "2027-01-02T06:57:17.014Z",
   "generatedFrom": {
-    "commit": "598f57c4923838bb93b41c1dedd450c23257cdca"
+    "commit": "e44d96ec28805ebea9485f578ded2e7fa027ec8f"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -5460,43 +5465,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 77,
-      "shared": 77,
+      "either": 78,
+      "shared": 78,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 77,
-      "shared": 77,
+      "either": 78,
+      "shared": 78,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 77,
-      "shared": 77,
+      "either": 78,
+      "shared": 78,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 77,
-      "shared": 77,
+      "either": 78,
+      "shared": 78,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 77,
-      "shared": 77,
+      "either": 78,
+      "shared": 78,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 77,
-      "shared": 77,
+      "either": 78,
+      "shared": 78,
       "strength": 1
     },
     {
@@ -5535,6 +5540,27 @@
       "strength": 0.5
     },
     {
+      "a": "package-lock.json",
+      "b": "packages/host/package.json",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
+      "a": "package-lock.json",
+      "b": "packages/load/package.json",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
+      "a": "package-lock.json",
+      "b": "packages/tick/package.json",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
       "a": "packages/bench/bench.js",
       "b": "packages/bench/neutral.test.js",
       "either": 8,
@@ -5558,16 +5584,30 @@
     {
       "a": "packages/host/host.test.js",
       "b": "packages/host/session.js",
-      "either": 14,
+      "either": 15,
       "shared": 10,
-      "strength": 0.714286
+      "strength": 0.666667
+    },
+    {
+      "a": "packages/host/package.json",
+      "b": "packages/load/package.json",
+      "either": 5,
+      "shared": 5,
+      "strength": 1
+    },
+    {
+      "a": "packages/host/package.json",
+      "b": "packages/tick/package.json",
+      "either": 5,
+      "shared": 5,
+      "strength": 1
     },
     {
       "a": "packages/host/page.html",
       "b": "packages/host/session.js",
-      "either": 14,
+      "either": 15,
       "shared": 8,
-      "strength": 0.571429
+      "strength": 0.533333
     },
     {
       "a": "packages/load/load.test.js",
@@ -5575,6 +5615,13 @@
       "either": 7,
       "shared": 4,
       "strength": 0.571429
+    },
+    {
+      "a": "packages/load/package.json",
+      "b": "packages/tick/package.json",
+      "either": 5,
+      "shared": 5,
+      "strength": 1
     },
     {
       "a": "packages/propose/bin/propose.js",
@@ -5642,9 +5689,9 @@
     {
       "a": "packages/tick/memory.js",
       "b": "packages/tick/minds.js",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
+      "either": 9,
+      "shared": 5,
+      "strength": 0.555556
     },
     {
       "a": "packages/tick/scene.js",
@@ -5734,16 +5781,16 @@
     "floor": "fallen",
     "floorHeld": true,
     "floorTrigger": "revision-depth",
-    "headDate": "2027-01-01T20:16:54-05:00",
-    "inScopeFiles": 969,
+    "headDate": "2027-01-02T01:30:00-05:00",
+    "inScopeFiles": 970,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 382,
+    "qualifyingCommits": 384,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-06T01:16:54.000Z",
+    "since": "2026-07-06T06:30:00.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
