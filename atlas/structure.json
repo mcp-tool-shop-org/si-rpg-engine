@@ -833,7 +833,7 @@
         {
           "entry": "build",
           "entryRule": 1,
-          "hash": "0c794868b625619873c51c02481a3f032362a5958572a6bbfa7d07931f1cf20e",
+          "hash": "e55523796e066142a4e8bf5e01e2906f82287019490500a36f80b372a10c609a",
           "importsFiles": [
             "packages/bench/bench.js",
             "packages/bench/build.js",
@@ -843,8 +843,10 @@
           ],
           "names": [
             "solver/src/kcc.rs",
-            "solver/src/lib.rs",
-            "solver/src/rapier_law.rs"
+            "solver/src/law/integrate.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/snapshot.rs",
+            "solver/src/lib.rs"
           ],
           "path": "packages/bench/law.test.js",
           "sequences": [],
@@ -1124,7 +1126,7 @@
         {
           "entry": "quantaRun",
           "entryRule": 1,
-          "hash": "f573dbdab478385f6366bbc63b247e174d82218e892e14a5a1e31e4b0a693942",
+          "hash": "9b8e6b0c7fffaa122b76c6384920bddcae779aa1d1e21991541e6bb763c62837",
           "importsFiles": [
             "packages/bench/anchors.js",
             "packages/bench/bench.js",
@@ -1134,7 +1136,7 @@
           ],
           "names": [
             "packages/tick/predicates.js",
-            "solver/src/rapier_law.rs"
+            "solver/src/law/state.rs"
           ],
           "path": "packages/bench/mutants.test.js",
           "sequences": [
@@ -1373,7 +1375,7 @@
           "exports": [
             "apply"
           ],
-          "hash": "be7122ae11381828a2572577764c33a80e1f0f857babd1156b3f43584930bb3b",
+          "hash": "9ab38ca2ad79f7fdd04f8b69cf29dca05c3eacac793eed1ca732466b12232d7e",
           "path": "packages/bench/plants.js"
         },
         {
@@ -1965,7 +1967,7 @@
         {
           "entry": "importsOf",
           "entryRule": 1,
-          "hash": "b97339ba5657f0762511b683bc1cd81de57d13df992f1cdb4d57eaa1b509deb0",
+          "hash": "1365e8e51080a98c0447d497ae1295efb17c9ca85e678a415e36f4717b9d5d33",
           "importsFiles": [
             "packages/bench/bench.js",
             "packages/bench/build.js",
@@ -4870,7 +4872,7 @@
           "path": "fixtures/shape-traversal.json"
         },
         {
-          "hash": "4f3029672ee82f59b2fa7b1958b979fe1062396f7956cbb835e9d1620b3f7dcc",
+          "hash": "778fea2cceaf784e0fad91f8439c47b250c56f725a3ecc69962e5a22e2b1c3ba",
           "path": "fixtures/solver.sha256"
         },
         {
@@ -7554,14 +7556,11 @@
         {
           "entry": "pushSpeed",
           "entryRule": 1,
-          "hash": "afc478a3847e9f4a024bba872315da0924ebe5c6809c3e1ff503e4e6cd66f442",
+          "hash": "a1a798058077e9ba5dd7a1f21113cfe246551f9c055093772d219583cf51f9e8",
           "importsFiles": [
             "harness/bundle.mjs",
             "harness/law-runs.mjs",
             "packages/tick/predicates.js"
-          ],
-          "names": [
-            "solver/src/rapier_law.rs"
           ],
           "path": "harness/push.test.js",
           "sequences": [
@@ -12642,33 +12641,501 @@
           "path": "solver/src/arena.rs"
         },
         {
-          "hash": "16762416861a15217fe82dc330a6d05d695746a06bd7c6d8666489a378483492",
+          "exports": [
+            "length",
+            "predict_ground"
+          ],
+          "hash": "ab28b900cb62bbb6e9effc15f4d9bbc05f79803354bc67d971636a36743d1d2a",
+          "path": "solver/src/character_helpers.rs"
+        },
+        {
+          "hash": "f0debbbdbc5ab81cd9e477cda8818eba22ebe522ffa7c7120dfa8b2613e22988",
+          "importsFiles": [
+            "solver/src/character_helpers.rs"
+          ],
           "path": "solver/src/impulses.rs"
         },
         {
-          "hash": "b321b55f1e85808fb2ff9ed0f8b2f7ff62933376eeb73065091d2c486eb2b855",
+          "hash": "8b8d9040d6c033d32e45119f896b4e7c4c9e65c775da45734fe461e4df2c233f",
+          "importsFiles": [
+            "solver/src/character_helpers.rs"
+          ],
           "path": "solver/src/kcc.rs",
           "testsInside": true
+        },
+        {
+          "exports": [
+            "integrate"
+          ],
+          "failurePaths": [
+            {
+              "in": "integrate",
+              "kind": "err",
+              "line": 53
+            },
+            {
+              "in": "integrate",
+              "kind": "err",
+              "line": 58
+            },
+            {
+              "in": "integrate",
+              "kind": "err",
+              "line": 73
+            },
+            {
+              "in": "integrate",
+              "kind": "err",
+              "line": 96
+            }
+          ],
+          "hash": "f350a954cb816037f11e7ce56d6ce8f7b6f3d21a01c10d3241c15e1f2045d387",
+          "importOrder": [
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/math.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs"
+          ],
+          "importsFiles": [
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/math.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/integrate.rs"
+        },
+        {
+          "exports": [
+            "bad",
+            "body_at",
+            "canon",
+            "canon_quat",
+            "collider_at",
+            "finite",
+            "quat_from_body",
+            "write_body"
+          ],
+          "failurePaths": [
+            {
+              "in": "finite",
+              "kind": "err",
+              "line": 32
+            },
+            {
+              "in": "write_body",
+              "kind": "err",
+              "line": 73
+            },
+            {
+              "in": "canon_quat",
+              "kind": "err",
+              "line": 106
+            },
+            {
+              "in": "canon_quat",
+              "kind": "err",
+              "line": 115
+            }
+          ],
+          "hash": "bf04151851f96d1b66821c99ac8c9543b17e7d01ae333f60d0acaef5c496cdb0",
+          "importsFiles": [
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/math.rs"
+        },
+        {
+          "hash": "d705dabd648a5b87bad35c27ae59387e1c51d6547ec8c90627b8636b3d02e499",
+          "importOrder": [
+            "solver/src/law/integrate.rs",
+            "solver/src/law/math.rs",
+            "solver/src/law/signature.rs",
+            "solver/src/law/snapshot.rs",
+            "solver/src/law/state.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/law/tests/mod.rs"
+          ],
+          "importsFiles": [
+            "solver/src/law/integrate.rs",
+            "solver/src/law/math.rs",
+            "solver/src/law/signature.rs",
+            "solver/src/law/snapshot.rs",
+            "solver/src/law/state.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/tests/mod.rs",
+            "solver/src/law/world_build.rs"
+          ],
+          "path": "solver/src/law/mod.rs"
+        },
+        {
+          "exports": [
+            "same_world",
+            "signature"
+          ],
+          "failurePaths": [
+            {
+              "in": "signature",
+              "kind": "err",
+              "line": 74
+            },
+            {
+              "in": "signature",
+              "kind": "err",
+              "line": 77
+            },
+            {
+              "in": "signature",
+              "kind": "err",
+              "line": 81
+            },
+            {
+              "in": "signature",
+              "kind": "err",
+              "line": 85
+            },
+            {
+              "in": "signature",
+              "kind": "err",
+              "line": 111
+            },
+            {
+              "in": "signature",
+              "kind": "err",
+              "line": 135
+            },
+            {
+              "in": "signature",
+              "kind": "err",
+              "line": 146
+            }
+          ],
+          "hash": "0a480f8eafc509286a8620f6d27224b7b8095504b6b16368b476f7b6ab5ef5fd",
+          "importsFiles": [
+            "solver/src/law/math.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/signature.rs"
+        },
+        {
+          "exports": [
+            "push_f64",
+            "rebuild_snapshot"
+          ],
+          "failurePaths": [
+            {
+              "in": "push_f64",
+              "kind": "err",
+              "line": 15
+            }
+          ],
+          "hash": "622cd1db9a4552ada370ebdcabd80c42d9762dd1a4fc0d17f625932dbe80a1a4",
+          "importOrder": [
+            "solver/src/law/math.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs"
+          ],
+          "importsFiles": [
+            "solver/src/law/math.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/snapshot.rs"
+        },
+        {
+          "failurePaths": [
+            {
+              "in": "mesh_prepare",
+              "kind": "err",
+              "line": 46
+            },
+            {
+              "in": "mesh_prepare",
+              "kind": "err",
+              "line": 50
+            }
+          ],
+          "hash": "d41ffbf8e47ceee4e9aee95ac888de612711ef7a0d229fdb5c40f21e49bc0aca",
+          "importOrder": [
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/integrate.rs",
+            "solver/src/law/signature.rs",
+            "solver/src/law/snapshot.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs",
+            "solver/src/law/math.rs"
+          ],
+          "importsFiles": [
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/integrate.rs",
+            "solver/src/law/math.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/signature.rs",
+            "solver/src/law/snapshot.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/state.rs"
+        },
+        {
+          "exports": [
+            "held",
+            "switch_in_place",
+            "to_driven",
+            "to_dynamic"
+          ],
+          "failurePaths": [
+            {
+              "in": "held",
+              "kind": "err",
+              "line": 83
+            },
+            {
+              "in": "switch_in_place",
+              "kind": "err",
+              "line": 122
+            }
+          ],
+          "hash": "7c73885015a9331bcd21235f3f01af039918f79120d66e2d226ecfa1cd584611",
+          "importsFiles": [
+            "solver/src/law/math.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/switch.rs"
+        },
+        {
+          "hash": "17214118b3a4cae4d8ef68719320f936f635658673c4005b8b3020c38a058840",
+          "importOrder": [
+            "solver/src/law/tests/mod.rs",
+            "solver/src/law/math.rs",
+            "solver/src/law/signature.rs",
+            "solver/src/law/snapshot.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs"
+          ],
+          "importsFiles": [
+            "solver/src/law/math.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/signature.rs",
+            "solver/src/law/snapshot.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/tests/mod.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/tests/ccd_and_s1.rs",
+          "testsInside": true
+        },
+        {
+          "hash": "a27578533d39c086b4c0cf9799f9ea8ff04adfa9e357240586faeb159d9eb361",
+          "importOrder": [
+            "solver/src/law/tests/mod.rs",
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs"
+          ],
+          "importsFiles": [
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/tests/mod.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/tests/f2_kcc.rs",
+          "testsInside": true
+        },
+        {
+          "hash": "e795ed7f303f018bdcb4df73a04ca111edaa16ed42c9b05c7df8c419517cae9e",
+          "importOrder": [
+            "solver/src/law/tests/mod.rs",
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs"
+          ],
+          "importsFiles": [
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/tests/mod.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/tests/f3_f5_push.rs",
+          "testsInside": true
+        },
+        {
+          "hash": "243521a77e57beec3dd5abc2efe2aa9a53b2fae59a0e05ef7d656f88019f35b0",
+          "importOrder": [
+            "solver/src/law/tests/mod.rs",
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/mod.rs"
+          ],
+          "importsFiles": [
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/tests/mod.rs"
+          ],
+          "path": "solver/src/law/tests/f4_retry.rs",
+          "testsInside": true
+        },
+        {
+          "exports": [
+            "box_at",
+            "capsule_carry",
+            "course",
+            "flat_walk",
+            "law_run",
+            "law_runs",
+            "mark",
+            "movement_words",
+            "parting",
+            "planted",
+            "slab",
+            "snap_f64",
+            "snap_pairs",
+            "step_run",
+            "velocities",
+            "walker"
+          ],
+          "hash": "823aa9991e2e9d4f61cb87ef1765ca6c783d1e51a8bc3fb22d7253d21cb51882",
+          "importOrder": [
+            "solver/src/law/tests/ccd_and_s1.rs",
+            "solver/src/law/tests/f2_kcc.rs",
+            "solver/src/law/tests/f3_f5_push.rs",
+            "solver/src/law/tests/f4_retry.rs",
+            "solver/src/law/tests/switch.rs",
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/state.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs"
+          ],
+          "importsFiles": [
+            "solver/src/impulses.rs",
+            "solver/src/kcc.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/state.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/tests/ccd_and_s1.rs",
+            "solver/src/law/tests/f2_kcc.rs",
+            "solver/src/law/tests/f3_f5_push.rs",
+            "solver/src/law/tests/f4_retry.rs",
+            "solver/src/law/tests/switch.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/tests/mod.rs"
+        },
+        {
+          "hash": "673b456183a22c38755f8917852c4218660c96270ff8c7c9484340274c482d18",
+          "importOrder": [
+            "solver/src/law/tests/mod.rs",
+            "solver/src/law/math.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs"
+          ],
+          "importsFiles": [
+            "solver/src/law/math.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/switch.rs",
+            "solver/src/law/tests/mod.rs",
+            "solver/src/law/world_build.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/tests/switch.rs",
+          "testsInside": true
+        },
+        {
+          "exports": [
+            "body_for",
+            "body_solver_groups",
+            "build_world",
+            "character_shape",
+            "collider_shape",
+            "controller",
+            "driven_sleep",
+            "dynamic_sleep",
+            "set_body_solver_groups",
+            "solver_grouped",
+            "warm_broadphase"
+          ],
+          "failurePaths": [
+            {
+              "in": "build_world",
+              "kind": "err",
+              "line": 245
+            },
+            {
+              "in": "build_world",
+              "kind": "err",
+              "line": 292
+            },
+            {
+              "in": "build_world",
+              "kind": "err",
+              "line": 312
+            }
+          ],
+          "hash": "7c6c4e9b586bea60b03e86e08d127308c8863188759139ec015cfd8bbb3dc058",
+          "importOrder": [
+            "solver/src/law/math.rs",
+            "solver/src/law/signature.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/lib.rs"
+          ],
+          "importsFiles": [
+            "solver/src/law/math.rs",
+            "solver/src/law/mod.rs",
+            "solver/src/law/signature.rs",
+            "solver/src/lib.rs"
+          ],
+          "path": "solver/src/law/world_build.rs"
         },
         {
           "exports": [
             "bodies_ptr",
             "colliders_ptr",
             "mode",
-            "step"
+            "step",
+            "step_buffers"
           ],
           "failurePaths": [
             {
               "in": "mode",
               "kind": "err",
-              "line": 89
+              "line": 93
             }
           ],
-          "hash": "528ac48951ba287620a634155f9830162f9b4992010e5d6945ec7b0a793dd434",
+          "hash": "a64f04dbf3dd7ec0a56535a745659791584750b4a37882fa526c2b7ab43bcd26",
           "importsFiles": [
             "solver/src/arena.rs",
+            "solver/src/character_helpers.rs",
             "solver/src/impulses.rs",
             "solver/src/kcc.rs",
+            "solver/src/law/mod.rs",
             "solver/src/rapier_law.rs"
           ],
           "path": "solver/src/lib.rs"
@@ -12688,129 +13155,29 @@
           ],
           "failurePaths": [
             {
-              "in": "finite",
-              "kind": "err",
-              "line": 154
-            },
-            {
-              "in": "write_body",
-              "kind": "err",
-              "line": 234
-            },
-            {
-              "in": "canon_quat",
-              "kind": "err",
-              "line": 282
-            },
-            {
-              "in": "canon_quat",
-              "kind": "err",
-              "line": 291
-            },
-            {
-              "in": "signature",
-              "kind": "err",
-              "line": 317
-            },
-            {
-              "in": "signature",
-              "kind": "err",
-              "line": 320
-            },
-            {
-              "in": "signature",
-              "kind": "err",
-              "line": 324
-            },
-            {
-              "in": "signature",
-              "kind": "err",
-              "line": 328
-            },
-            {
-              "in": "signature",
-              "kind": "err",
-              "line": 353
-            },
-            {
-              "in": "signature",
-              "kind": "err",
-              "line": 381
-            },
-            {
-              "in": "signature",
-              "kind": "err",
-              "line": 394
-            },
-            {
-              "in": "held",
-              "kind": "err",
-              "line": 677
-            },
-            {
-              "in": "switch_in_place",
-              "kind": "err",
-              "line": 710
-            },
-            {
-              "in": "build_world",
-              "kind": "err",
-              "line": 813
-            },
-            {
-              "in": "build_world",
-              "kind": "err",
-              "line": 860
-            },
-            {
-              "in": "build_world",
-              "kind": "err",
-              "line": 876
-            },
-            {
-              "in": "integrate",
-              "kind": "err",
-              "line": 960
-            },
-            {
-              "in": "integrate",
-              "kind": "err",
-              "line": 965
-            },
-            {
-              "in": "integrate",
-              "kind": "err",
-              "line": 972
-            },
-            {
-              "in": "integrate",
-              "kind": "err",
-              "line": 995
-            },
-            {
-              "in": "push_f64",
-              "kind": "err",
-              "line": 1047
+              "in": "mesh_prepare",
+              "kind": "match-err",
+              "line": 35
             },
             {
               "in": "solver_load",
               "kind": "match-err",
-              "line": 1212
+              "line": 67
             },
             {
               "in": "solver_step",
               "kind": "match-err",
-              "line": 1220
+              "line": 84
             }
           ],
-          "hash": "11eea88d2c1b7afe7d0d9a6d4a33a66879374c88a14c1e2565dff31a8199cc78",
+          "hash": "0c5ba5f603ebdd56085ee483ae2de88b93d4fd59208faf4236803f43456bcd58",
           "importsFiles": [
             "solver/src/impulses.rs",
             "solver/src/kcc.rs",
-            "solver/src/lib.rs"
+            "solver/src/law/math.rs",
+            "solver/src/law/state.rs"
           ],
-          "path": "solver/src/rapier_law.rs",
-          "testsInside": true
+          "path": "solver/src/rapier_law.rs"
         },
         {
           "hash": "379358ae986abe8cebe564e27fa05429e49d5b84a5480837006eb6fe024d0b5e",
@@ -12843,7 +13210,7 @@
         "cargo test",
         "node --test"
       ],
-      "testedBy": 5,
+      "testedBy": 10,
       "unresolvedNamed": [
         {
           "path": "solver/lint.test.js",
@@ -13846,7 +14213,7 @@
             "createMemory",
             "memorySaveProblem"
           ],
-          "hash": "70b28907a99f2ab277c4b2418065ae4b70e0e73012264d54d61b8a0f6beed1aa",
+          "hash": "94455be503fb858945c3b158b9ca709ca21c434b89da42a28693e95a4672505f",
           "importsFiles": [
             "packages/tick/trust.js"
           ],
@@ -13855,7 +14222,7 @@
             {
               "calls": [
                 {
-                  "line": 281,
+                  "line": 307,
                   "name": "isLabel",
                   "target": {
                     "file": "packages/tick/trust.js"
@@ -13879,7 +14246,7 @@
             "restoreMinds",
             "saveMinds"
           ],
-          "hash": "e9267ff64ccdb2bca39e8836d0ee58acbb08be61ea90ffb6742a15e3ec54f5fc",
+          "hash": "e06a50f6cff1a891648e52d9432e81fb7ad21f445adf0591ef79e6ce945aa24d",
           "importsFiles": [
             "packages/tick/subject.js",
             "packages/tick/trust.js"
@@ -13889,11 +14256,12 @@
         {
           "entry": "minded",
           "entryRule": 1,
-          "hash": "e54913f3199fe0ceb2ee882a61c5f48e5f428a8079d156c5c5ad7fe0187bc791",
+          "hash": "e30705d783cfb495b9d0b6b6993506d0578a2e1c98d2bb03c9637b14f7a48af9",
           "importsFiles": [
             "harness/minds-scene.mjs",
             "packages/frame/hash.js",
             "packages/tick/memory.js",
+            "packages/tick/minds.js",
             "packages/tick/predicates.js",
             "packages/tick/scene.js",
             "packages/tick/tick.js",
@@ -13929,7 +14297,7 @@
                       "via": "validateBelief"
                     }
                   ],
-                  "line": 22,
+                  "line": 23,
                   "name": "validateScene",
                   "target": {
                     "file": "packages/tick/scene.js"
@@ -15927,7 +16295,7 @@
         {
           "boundary": "solver",
           "depth": 0,
-          "files": 11
+          "files": 26
         },
         {
           "boundary": "tick",
@@ -16406,7 +16774,35 @@
         {
           "job": "engines",
           "matched": true,
-          "path": "solver/src/rapier_law.rs",
+          "path": "solver/src/law/tests/ccd_and_s1.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "engines",
+          "matched": true,
+          "path": "solver/src/law/tests/f2_kcc.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "engines",
+          "matched": true,
+          "path": "solver/src/law/tests/f3_f5_push.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "engines",
+          "matched": true,
+          "path": "solver/src/law/tests/f4_retry.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "engines",
+          "matched": true,
+          "path": "solver/src/law/tests/switch.rs",
           "runKind": "executes",
           "via": "cargo test"
         },
@@ -16484,7 +16880,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 92,
+      "runsCount": 96,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -16500,7 +16896,7 @@
       "tests": [
         {
           "dir": "solver",
-          "files": 4,
+          "files": 8,
           "job": "engines",
           "runner": "cargo test",
           "step": "Run the law's native tests"
@@ -17163,7 +17559,7 @@
         {
           "boundary": "solver",
           "depth": 0,
-          "files": 11
+          "files": 26
         },
         {
           "boundary": "tick",
@@ -17629,7 +18025,35 @@
         {
           "job": "npm",
           "matched": true,
-          "path": "solver/src/rapier_law.rs",
+          "path": "solver/src/law/tests/ccd_and_s1.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "solver/src/law/tests/f2_kcc.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "solver/src/law/tests/f3_f5_push.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "solver/src/law/tests/f4_retry.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "npm",
+          "matched": true,
+          "path": "solver/src/law/tests/switch.rs",
           "runKind": "executes",
           "via": "cargo test"
         },
@@ -17705,7 +18129,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 90,
+      "runsCount": 94,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -17721,7 +18145,7 @@
       "tests": [
         {
           "dir": "solver",
-          "files": 4,
+          "files": 8,
           "job": "npm",
           "runner": "cargo test",
           "step": "Run native solver tests"
@@ -17864,7 +18288,7 @@
             "file": "solver/src/lib.rs",
             "from": "fuzz/fuzz_targets/fuzz_box_step.rs"
           },
-          "files": 5
+          "files": 20
         }
       ],
       "readers": [],
@@ -17916,7 +18340,7 @@
             "file": "solver/src/lib.rs",
             "from": "fuzz/fuzz_targets/fuzz_mesh_validate.rs"
           },
-          "files": 5
+          "files": 20
         }
       ],
       "readers": [],
@@ -17968,7 +18392,7 @@
             "file": "solver/src/lib.rs",
             "from": "fuzz/fuzz_targets/fuzz_solver_step.rs"
           },
-          "files": 5
+          "files": 20
         }
       ],
       "readers": [],
@@ -18985,8 +19409,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "b406b15be4d73c2753cc26cfa4981ef341d5e58b",
-    "tracked": 949
+    "commit": "598f57c4923838bb93b41c1dedd450c23257cdca",
+    "tracked": 964
   },
   "landings": [
     {
@@ -21920,6 +22344,12 @@
       "readers": [
         {
           "by": "packages/bench/source.test.js",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "packages/bench/source.test.js",
           "call": "readdirSync",
           "confidence": "ast",
           "fromTests": true
@@ -21977,6 +22407,85 @@
           "by": "packages/bench/plants.js",
           "call": "literal",
           "confidence": "ast"
+        }
+      ],
+      "target": "solver/src/law/integrate.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "packages/bench/plants.js",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "solver/src/law/math.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "packages/bench/plants.js",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "solver/src/law/mod.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "packages/bench/law.test.js",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "packages/bench/plants.js",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "solver/src/law/snapshot.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "packages/bench/mutants.test.js",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "packages/bench/plants.js",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "solver/src/law/state.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "harness/push.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "solver/src/law/tests/f3_f5_push.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "packages/bench/plants.js",
+          "call": "literal",
+          "confidence": "ast"
         },
         {
           "by": "packages/bench/source.test.js",
@@ -22002,29 +22511,6 @@
     },
     {
       "readers": [
-        {
-          "by": "harness/push.test.js",
-          "call": "readFileSync",
-          "confidence": "ast",
-          "fromTests": true
-        },
-        {
-          "by": "packages/bench/law.test.js",
-          "call": "literal",
-          "confidence": "ast",
-          "fromTests": true
-        },
-        {
-          "by": "packages/bench/mutants.test.js",
-          "call": "literal",
-          "confidence": "ast",
-          "fromTests": true
-        },
-        {
-          "by": "packages/bench/plants.js",
-          "call": "literal",
-          "confidence": "ast"
-        },
         {
           "by": "solver/source.test.js",
           "call": "literal",
@@ -22546,7 +23032,10 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 53,
+  "testFiles": 58,
+  "testsNotRun": [
+    "solver/src/law/tests/mod.rs"
+  ],
   "unassigned": [
     {
       "hash": "ba3c490d98bc8a22484033ea2ef6772cb3a628df5171898e30a97145d62b4c88",

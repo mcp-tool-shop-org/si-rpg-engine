@@ -47,6 +47,30 @@ export function createMemory() {
     return undefined;
   }
 
+  /** @type {Set<string>} */
+  const useDetails = new Set();
+  let useScanCursor = 0;
+
+  /**
+   * Whether a `use ` episode with `detail` and `tick >= 0` has been recorded.
+   * Episodes are append-only outside `restore()`, so we scan only entries
+   * appended since the last check (O(1) amortized per tick).
+   * @param {string} detail
+   */
+  function hasUseEpisode(detail) {
+    if (useScanCursor > episodes.length) {
+      useScanCursor = 0;
+      useDetails.clear();
+    }
+    for (; useScanCursor < episodes.length; useScanCursor = useScanCursor + 1) {
+      const e = episodes[useScanCursor];
+      if (e.tick >= 0 && e.detail.startsWith('use ')) {
+        useDetails.add(e.detail);
+      }
+    }
+    return useDetails.has(detail);
+  }
+
   /**
    * Records an admitted event. Only the tick calls this, after admission.
    * @param {number} tick @param {string} kind @param {string} detail
@@ -238,13 +262,15 @@ export function createMemory() {
     for (const item of saved.episodes) {
       episodes.push({ ...item });
     }
+    useScanCursor = 0;
+    useDetails.clear();
     byMind.clear();
     for (const [mind, list] of saved.minds) {
       byMind.set(mind, list.map((item) => ({ ...item })));
     }
   }
 
-  return { beliefs, episodes, episode, belief, recordEpisode, admitBeliefWrite, mindBeliefs, admitMindBelief, leastLabel, save, restore };
+  return { beliefs, episodes, episode, belief, recordEpisode, hasUseEpisode, admitBeliefWrite, mindBeliefs, admitMindBelief, leastLabel, save, restore };
 }
 
 /**

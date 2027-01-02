@@ -110,7 +110,7 @@ export function observeMinds(world, memory, tick) {
       }
       const met = goal.kind === 'reach'
         ? world.zoneOf(mind.body) === goal.zone
-        : memory.episodes.some((episode) => episode.detail === 'use ' + mind.body + ' ' + goal.target && episode.tick >= 0);
+        : memory.hasUseEpisode('use ' + mind.body + ' ' + goal.target);
       if (met) {
         goal.metTick = tick;
         memory.recordEpisode(tick, 'goal-met', 'goal-met ' + mind.body + ' ' + i);

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHasher } from '../frame/hash.js';
 import { instantiate } from '../../solver/dist/solver.mjs';
-import { createTick } from './tick.js';
+import { createRestorableTick, createTick } from './tick.js';
 import { createWorld } from './world.js';
 import { createMemory } from './memory.js';
+import { observeMinds } from './minds.js';
 import { loadIntentRules } from './predicates.js';
 import { loadScene, validateScene } from './scene.js';
 import { AUTHORED } from './trust.js';
@@ -259,4 +260,102 @@ test('the minds fixture replays frame for frame, and the log rebuilds the record
   assert.deepEqual(rebuilt.episodes, played.episodes);
   assert.deepEqual(rebuilt.beliefs, played.beliefs);
   assert.deepEqual(rebuilt.goals, played.goals);
+});
+
+test('observeMinds checks unmet use goals incrementally without rescanning episode history', () => {
+  const world = createWorld({
+    name: 'history',
+    bodies: [
+      { id: 'watcher', x: 0, y: 0.3, z: 0, vx: 0, vy: 0, vz: 0, hx: 0.25, hy: 0.25, hz: 0.25 },
+      { id: 'crate', x: 1, y: 0.3, z: 0, vx: 0, vy: 0, vz: 0, hx: 0.25, hy: 0.25, hz: 0.25 },
+    ],
+    colliders: [{ id: 'floor', minX: -2, maxX: 4, minY: -1, maxY: 0, minZ: -2, maxZ: 2 }],
+    minds: [{ body: 'watcher', sight: 0.5, goals: [{ kind: 'use', target: 'crate' }], beliefs: [] }],
+  }, 'reference');
+  const memory = createMemory();
+  for (let i = 0; i < 5000; i = i + 1) {
+    memory.recordEpisode(i, 'intent', 'move watcher');
+  }
+  let headReads = 0;
+  const first = memory.episodes[0];
+  Object.defineProperty(memory.episodes, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      headReads = headReads + 1;
+      return first;
+    },
+  });
+
+  observeMinds(world, memory, 1);
+  assert.equal(headReads, 1, 'initial scan reads the existing history once');
+  assert.equal(world.goalsOf('watcher')[0].met, false);
+
+  // Negative-tick use episode does not satisfy a use goal.
+  memory.recordEpisode(-1, 'use', 'use watcher crate');
+  observeMinds(world, memory, 2);
+  assert.equal(world.goalsOf('watcher')[0].met, false);
+  assert.equal(headReads, 1);
+
+  for (let t = 3; t <= 200; t = t + 1) {
+    memory.recordEpisode(t, 'intent', 'move watcher');
+    observeMinds(world, memory, t);
+  }
+  assert.equal(headReads, 1, 'subsequent ticks do not rescan prior episodes');
+  assert.equal(world.goalsOf('watcher')[0].met, false);
+
+  memory.recordEpisode(201, 'use', 'use watcher crate');
+  observeMinds(world, memory, 201);
+  assert.equal(headReads, 1, 'matching a newly appended use episode still does not rescan');
+  assert.equal(world.goalsOf('watcher')[0].met, true);
+  assert.equal(world.goalsOf('watcher')[0].metTick, 201);
+});
+
+test('use-goal episode index resets cleanly across restore and truncation', () => {
+  const catalog = loadIntentRules();
+  const world = createWorld({
+    name: 'restore-use',
+    bodies: [
+      { id: 'watcher', x: 0, y: 0.3, z: 0, vx: 0, vy: 0, vz: 0, hx: 0.25, hy: 0.25, hz: 0.25 },
+      { id: 'crate', x: 1, y: 0.3, z: 0, vx: 0, vy: 0, vz: 0, hx: 0.25, hy: 0.25, hz: 0.25 },
+    ],
+    colliders: [{ id: 'floor', minX: -2, maxX: 4, minY: -1, maxY: 0, minZ: -2, maxZ: 2 }],
+    minds: [{ body: 'watcher', sight: 0.5, goals: [{ kind: 'use', target: 'crate' }], beliefs: [] }],
+  }, 'reference');
+  const memory = createMemory();
+  const tick = createRestorableTick({ seed: 7, world, rules: catalog.rules, memory });
+  tick.advance();
+  const beforeUse = tick.save();
+
+  // Create a same-length alternate branch save without a use episode.
+  memory.recordEpisode(1, 'intent', 'move watcher');
+  const sameLengthOtherBranch = tick.save();
+  tick.restore(beforeUse);
+
+  // Meet the goal on the main branch.
+  memory.recordEpisode(1, 'use', 'use watcher crate');
+  tick.advance();
+  assert.equal(world.goalsOf('watcher')[0].met, true);
+  assert.equal(world.goalsOf('watcher')[0].metTick, 2);
+
+  // Restoring to the pre-use save clears the cached use episode.
+  tick.restore(beforeUse);
+  assert.equal(world.goalsOf('watcher')[0].met, false);
+  tick.advance();
+  assert.equal(world.goalsOf('watcher')[0].met, false);
+
+  // Restoring to a same-length branch without the use episode must not leak it.
+  memory.recordEpisode(2, 'use', 'use watcher crate');
+  tick.advance();
+  assert.equal(world.goalsOf('watcher')[0].met, true);
+  tick.restore(sameLengthOtherBranch);
+  assert.equal(memory.hasUseEpisode('use watcher crate'), false);
+  tick.advance();
+  assert.equal(world.goalsOf('watcher')[0].met, false);
+
+  // Direct truncation of memory.episodes also invalidates the cursor safely.
+  memory.recordEpisode(3, 'use', 'use watcher crate');
+  assert.equal(memory.hasUseEpisode('use watcher crate'), true);
+  memory.episodes.length = 1;
+  assert.equal(memory.hasUseEpisode('use watcher crate'), false);
 });
