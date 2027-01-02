@@ -160,7 +160,7 @@ test('a one-operator change in the law, on a line the product scene runs: the be
   const r = runs.law;
   assert.equal(r.refused, null);
   assert.equal(r.binaries.mode, 'solver/ differs: each tree built its own binary from its own source, in its own target directory');
-  const a = anchor('law:solver/src/rapier_law.rs:rebuild_snapshot:');
+  const a = anchor('law:solver/src/law/snapshot.rs:rebuild_snapshot:');
   assert.equal(a.kind, 'law');
   assert.deepEqual(a.executable, [a.lines[0][0]]);
   assert.ok(a.reachedBy.includes('window'), 'reached in a candidate\'s window, by the coverage build\'s counters');
@@ -181,7 +181,7 @@ test('a one-operator change in the law, on a line the product scene runs: the be
 
 test('a const in the law, written again at its value: anchored through the functions that name it, its reach read from the coverage build; its four constant mutants are each compared with the head\'s coverage build, whose digest is in the environment block', () => {
   const r = runs.law;
-  const a = anchor('law-top-level:solver/src/rapier_law.rs:G:');
+  const a = anchor('law-top-level:solver/src/law/mod.rs:G:');
   assert.deepEqual(a.identifiers, ['G']);
   assert.equal(a.why, 'the functions that name G');
   assert.equal(a.approximate, true);
@@ -200,7 +200,7 @@ test('a const in the law, written again at its value: anchored through the funct
 });
 
 test('a comment in a law function is rewritten: marked no executable change, and listed with no mutants, with that reason', () => {
-  const a = anchor('law:solver/src/rapier_law.rs:integrate:');
+  const a = anchor('law:solver/src/law/integrate.rs:integrate:');
   assert.equal(a.noExecutableChange, true);
   assert.deepEqual(a.executable, []);
   assert.equal(a.reached, true);
@@ -209,10 +209,10 @@ test('a comment in a law function is rewritten: marked no executable change, and
 });
 
 test('a line deleted from a law function: the deletion anchor\'s region is read from the coverage build, and it is listed with no mutants', () => {
-  const a = anchor('law-deletion:solver/src/rapier_law.rs:');
+  const a = anchor('law-deletion:solver/src/law/snapshot.rs:');
   assert.equal(a.side, 'base');
   assert.ok(a.region, 'a region read from the mapping');
-  assert.equal(a.region.file, 'solver/src/rapier_law.rs');
+  assert.equal(a.region.file, 'solver/src/law/snapshot.rs');
   // Rust's mapping has no region between two statements, where the line left,
   // so the region is the first of the innermost block around the point.
   assert.equal(a.region.how, 'the first region of the innermost block around the point, which falls between regions');
@@ -233,7 +233,7 @@ test('the canary\'s relation, pinned from the product scene, holds in a fixture 
 
 test('law mutants are built in turn in the one law tree against the reference it built: one whose rebuild changes no byte is not scored, and a run whose law mutants reach the cap lists those left out, by anchor and operator', () => {
   const r = runs.law;
-  const a = anchor('law-top-level:solver/src/rapier_law.rs:PLANTED_UNUSED:');
+  const a = anchor('law-top-level:solver/src/law/mod.rs:PLANTED_UNUSED:');
   assert.equal(a.verdict, 'not seen reached (approximate)');
   assert.match(r.environment.binaries.lawReference, /^[0-9a-f]{64}$/);
   const unused = r.mutants.list.filter((/** @type {any} */ m) => m.anchor === a.id);
@@ -270,7 +270,7 @@ test('the coverage build covers everything linked: a comment in the controller c
 test('the hazard suite runs in the coverage build\'s process too, when a hazard changes, and the law anchors it runs carry a suite entry naming the hazard and its world', () => {
   const r = runs.law;
   assert.equal(r.suite.ran, true);
-  const a = anchor('law:solver/src/rapier_law.rs:rebuild_snapshot:');
+  const a = anchor('law:solver/src/law/snapshot.rs:rebuild_snapshot:');
   assert.ok(a.reachedBy.includes('suite'));
   const entries = access.anchors.find((/** @type {any} */ x) => x.id === a.id).reachedBy.filter((/** @type {any} */ e) => e.source === 'suite');
   assert.ok(entries.length > 0 && entries.every((/** @type {any} */ e) => typeof e.hazard.id === 'string' && typeof e.hazard.world === 'string'));

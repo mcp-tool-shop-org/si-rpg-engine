@@ -58,10 +58,10 @@ function pushSpeed() {
   return rule.speed;
 }
 
-test('the room\'s bound is its own: the thin box\'s room holds a fall faster than the push guard\'s multiple, PUSH_MULTIPLE in solver/src/rapier_law.rs, allows', () => {
-  const source = readFileSync('solver/src/rapier_law.rs', 'utf8');
+test('the room\'s bound is its own: the thin box\'s room holds a fall faster than the push guard\'s multiple, PUSH_MULTIPLE in solver/src/law/tests/f3_f5_push.rs, allows', () => {
+  const source = readFileSync('solver/src/law/tests/f3_f5_push.rs', 'utf8');
   const found = source.match(/const PUSH_MULTIPLE: f64 = ([0-9.]+);/);
-  assert.ok(found, 'solver/src/rapier_law.rs states no PUSH_MULTIPLE');
+  assert.ok(found, 'solver/src/law/tests/f3_f5_push.rs states no PUSH_MULTIPLE');
   const guard = Number(found[1]);
   // Every pushed body is in the room after the step, so a room's bound under
   // the push guard's multiple would be the push guard, and it is not.

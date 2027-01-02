@@ -100,19 +100,19 @@ test('each operator of pin 7 makes its mutant on a planted line of its form, in 
     ['numeric constant', 'if loaded.signature.n_colliders != 9 {'],
     ['numeric constant', 'if loaded.signature.n_colliders != 7 {'],
   ]);
-  assert.ok(on('        return;').some((m) => m.operator === 'early return dropped' && m.file === 'solver/src/rapier_law.rs'));
+  assert.ok(on('        return;').some((m) => m.operator === 'early return dropped' && m.file === 'solver/src/law/state.rs'));
   // An integer index's four: one up, one down, and its products, which round
   // to itself and are not made.
-  assert.deepEqual(on('BODIES[0] = BODIES[0] + 1.0e-9;').map((m) => [m.operator, m.mutatedLine.trim()]), [
-    ['+ and - swapped', 'BODIES[0] = BODIES[0] - 1.0e-9;'],
-    ['numeric constant', 'BODIES[1] = BODIES[0] + 1.0e-9;'],
-    ['numeric constant', 'BODIES[-1] = BODIES[0] + 1.0e-9;'],
-    ['numeric constant', 'BODIES[0] = BODIES[1] + 1.0e-9;'],
-    ['numeric constant', 'BODIES[0] = BODIES[-1] + 1.0e-9;'],
-    ['numeric constant', 'BODIES[0] = BODIES[0] + 1.0000000000000003e-9;'],
-    ['numeric constant', 'BODIES[0] = BODIES[0] + 9.999999999999999e-10;'],
-    ['numeric constant', 'BODIES[0] = BODIES[0] + 1.1000000000000001e-9;'],
-    ['numeric constant', 'BODIES[0] = BODIES[0] + 9.000000000000001e-10;'],
+  assert.deepEqual(on('bodies[0] = bodies[0] + 1.0e-9;').map((m) => [m.operator, m.mutatedLine.trim()]), [
+    ['+ and - swapped', 'bodies[0] = bodies[0] - 1.0e-9;'],
+    ['numeric constant', 'bodies[1] = bodies[0] + 1.0e-9;'],
+    ['numeric constant', 'bodies[-1] = bodies[0] + 1.0e-9;'],
+    ['numeric constant', 'bodies[0] = bodies[1] + 1.0e-9;'],
+    ['numeric constant', 'bodies[0] = bodies[-1] + 1.0e-9;'],
+    ['numeric constant', 'bodies[0] = bodies[0] + 1.0000000000000003e-9;'],
+    ['numeric constant', 'bodies[0] = bodies[0] + 9.999999999999999e-10;'],
+    ['numeric constant', 'bodies[0] = bodies[0] + 1.1000000000000001e-9;'],
+    ['numeric constant', 'bodies[0] = bodies[0] + 9.000000000000001e-10;'],
   ]);
   for (const op of OPERATORS) {
     assert.ok(forms.some((m) => m.operator === op), op);

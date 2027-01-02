@@ -95,7 +95,7 @@
 
 use core::ops::Deref;
 
-use rapier3d_f64::control::{CharacterCollision, CharacterLength, EffectiveCharacterMovement, KinematicCharacterController};
+use rapier3d_f64::control::{CharacterCollision, EffectiveCharacterMovement, KinematicCharacterController};
 use rapier3d_f64::geometry::{ColliderHandle, ContactManifold, Shape, ShapeCastHit};
 use rapier3d_f64::math::{Pose, Real, Vector};
 use rapier3d_f64::na::Vector2;
@@ -104,6 +104,8 @@ use rapier3d_f64::parry::query::details::ShapeCastOptions;
 use rapier3d_f64::parry::query::{DefaultQueryDispatcher, PersistentQueryDispatcher};
 use rapier3d_f64::pipeline::{QueryFilterFlags, QueryPipeline};
 use rapier3d_f64::utils;
+
+use crate::character_helpers::{length, predict_ground};
 
 /// How the law moves a character for one quantum. The law's is `Stride`; the
 /// control test passes one that runs Rapier's controller beside the copy.
@@ -156,14 +158,6 @@ impl<const BRANCH: bool, const RETRY: bool> Deref for Controller<'_, BRANCH, RET
 
     fn deref(&self) -> &KinematicCharacterController {
         self.0
-    }
-}
-
-/// CharacterLength::eval, which is private in Rapier.
-fn length(l: CharacterLength, value: Real) -> Real {
-    match l {
-        CharacterLength::Relative(x) => value * x,
-        CharacterLength::Absolute(x) => x,
     }
 }
 
@@ -475,7 +469,7 @@ impl<const BRANCH: bool, const RETRY: bool> Controller<'_, BRANCH, RETRY> {
     }
 
     fn predict_ground(&self, up_extends: Real) -> Real {
-        length(self.offset, up_extends) + 0.05
+        predict_ground(self.offset, up_extends)
     }
 
     fn detect_grounded_status_and_apply_friction(
@@ -921,7 +915,7 @@ impl<const BRANCH: bool, const RETRY: bool> Controller<'_, BRANCH, RETRY> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rapier3d_f64::control::CharacterAutostep;
+    use rapier3d_f64::control::{CharacterAutostep, CharacterLength};
     use rapier3d_f64::parry::query::ShapeCastStatus;
 
     /// The law's settings (controller() in solver/src/rapier_law.rs).
