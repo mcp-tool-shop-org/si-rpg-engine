@@ -95,9 +95,11 @@ test('the engine has no runtime dependency, so no tree installs one for the benc
 test('the law\'s one change is the coverage build\'s shim: one static under --cfg law_coverage, a cfg only the bench\'s coverage build sets', () => {
   const lib = readFileSync(join(root, 'solver', 'src', 'lib.rs'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(lib.includes('#[cfg(law_coverage)]\n#[unsafe(no_mangle)]\npub static __llvm_profile_runtime: i32 = 0;\n'));
-  for (const name of readdirSync(join(root, 'solver', 'src'))) {
-    const text = readFileSync(join(root, 'solver', 'src', name), 'utf8');
-    assert.equal((text.match(/law_coverage/g) || []).length, name === 'lib.rs' ? 2 : 0, name);
+  for (const entry of readdirSync(join(root, 'solver', 'src'), { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.rs')) continue;
+    const rel = join(entry.parentPath, entry.name).slice(join(root, 'solver', 'src').length + 1).replace(/\\/g, '/');
+    const text = readFileSync(join(entry.parentPath, entry.name), 'utf8');
+    assert.equal((text.match(/law_coverage/g) || []).length, rel === 'lib.rs' ? 2 : 0, rel);
   }
   // The build script's one line names the cfg, so a build that sets it and a
   // build that does not both expect it. Nothing else the product build reads

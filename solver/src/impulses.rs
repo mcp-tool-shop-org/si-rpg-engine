@@ -60,12 +60,14 @@
 
 use core::ops::Deref;
 
-use rapier3d_f64::control::{CharacterCollision, CharacterLength, KinematicCharacterController};
+use rapier3d_f64::control::{CharacterCollision, KinematicCharacterController};
 use rapier3d_f64::geometry::{ContactManifold, Shape};
 use rapier3d_f64::math::{Pose, Real};
 use rapier3d_f64::parry::bounding_volume::BoundingVolume;
 use rapier3d_f64::parry::query::{DefaultQueryDispatcher, PersistentQueryDispatcher};
 use rapier3d_f64::pipeline::QueryPipelineMut;
+
+use crate::character_helpers::predict_ground;
 
 /// How the law pushes the dynamic bodies a character touched in one quantum.
 /// The law's is `Shove`; the control test passes one that runs Rapier's
@@ -113,14 +115,6 @@ impl<const EFFECTIVE: bool> Deref for Impulses<'_, EFFECTIVE> {
     }
 }
 
-/// CharacterLength::eval, which is private in Rapier.
-fn length(l: CharacterLength, value: Real) -> Real {
-    match l {
-        CharacterLength::Relative(x) => value * x,
-        CharacterLength::Absolute(x) => x,
-    }
-}
-
 /// utils::inv's threshold, which is crate-private in Rapier.
 const INV_EPSILON: Real = 1.0e-20;
 
@@ -135,7 +129,7 @@ fn inv(val: Real) -> Real {
 
 impl<const EFFECTIVE: bool> Impulses<'_, EFFECTIVE> {
     fn predict_ground(&self, up_extends: Real) -> Real {
-        length(self.offset, up_extends) + 0.05
+        predict_ground(self.offset, up_extends)
     }
 
     /// For the given collisions between a character and its environment, this method will apply

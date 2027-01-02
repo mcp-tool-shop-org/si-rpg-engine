@@ -102,19 +102,19 @@ export const LAW = {
   // One operator on a line the product scene runs: the snapshot's sleep
   // timer, which the frame hash mixes, is written times the quantum instead of
   // divided by it, so frames differ wherever a dynamic body can sleep.
-  operator: [{ file: 'solver/src/rapier_law.rs', from: '            push_f64(out, act.time_since_can_sleep / DT)?;\n', to: '            push_f64(out, act.time_since_can_sleep * DT)?;\n' }],
+  operator: [{ file: 'solver/src/law/snapshot.rs', from: '            push_f64(out, act.time_since_can_sleep / DT)?;\n', to: '            push_f64(out, act.time_since_can_sleep * DT)?;\n' }],
   // A const two law functions name, gravity, written again at the same
   // value: the difference the head shows is the operator's alone, and the
   // const's four mutants each change what runs.
-  constant: [{ file: 'solver/src/rapier_law.rs', from: 'const G: f64 = -8.0;\n', to: 'const G: f64 = -8.000;\n' }],
+  constant: [{ file: 'solver/src/law/mod.rs', from: 'pub(crate) const G: f64 = -8.0;\n', to: 'pub(crate) const G: f64 = -8.000;\n' }],
   // A comment in a law function, rewritten; nothing else in that function changes.
-  comment: [{ file: 'solver/src/rapier_law.rs', from: '        // A lifted kinematic takes its vertical velocity from the record.\n', to: '        // A lifted kinematic body takes its vertical velocity from the record.\n' }],
+  comment: [{ file: 'solver/src/law/integrate.rs', from: '        // A lifted kinematic takes its vertical velocity from the record.\n', to: '        // A lifted kinematic body takes its vertical velocity from the record.\n' }],
   // A line deleted from a law function the product scene runs: one line of
   // the comment on the snapshot's sort.
-  deleted: [{ file: 'solver/src/rapier_law.rs', from: '    // pairs never share both handles. The stable sort stays anyway, so that if\n', to: '' }],
+  deleted: [{ file: 'solver/src/law/snapshot.rs', from: '    // pairs never share both handles. The stable sort stays anyway, so that if\n', to: '' }],
   // A top-level const no code names: a build leaves it out, so each of its
   // mutants rebuilds to the law tree's reference byte for byte.
-  unused: [{ file: 'solver/src/rapier_law.rs', from: 'const SKIN: f64 = 0.01;\n', to: 'const SKIN: f64 = 0.01;\nconst PLANTED_UNUSED: f64 = 0.5;\n' }],
+  unused: [{ file: 'solver/src/law/mod.rs', from: 'pub(crate) const SKIN: f64 = 0.01;\n', to: 'pub(crate) const SKIN: f64 = 0.01;\nconst PLANTED_UNUSED: f64 = 0.5;\n' }],
   // A comment in the controller copied from Rapier, in the move every walk
   // runs: the coverage build covers everything linked, kcc.rs included.
   copied: [{ file: 'solver/src/kcc.rs', from: '        // Return the result.\n', to: '        // The result.\n' }],
@@ -139,7 +139,8 @@ export const HAZARD_FLIP = [{ file: 'predicates/hazards/beyond-wall.json', from:
  * @type {Edit[]}
  */
 export const SKEW = [
-  { file: 'solver/src/rapier_law.rs', from: '    integrate(loaded, mover, pusher)?;\n    rebuild_snapshot(loaded, &mut solver.snapshot)\n}\n', to: '    integrate(loaded, mover, pusher)?;\n    #[cfg(law_coverage)]\n    planted_skew(loaded);\n    rebuild_snapshot(loaded, &mut solver.snapshot)\n}\n\n#[cfg(law_coverage)]\nstatic mut PLANTED_STEPS: u32 = 0;\n\n#[cfg(law_coverage)]\nfn planted_skew(loaded: &Loaded) {\n    if loaded.signature.n_colliders != 8 {\n        return;\n    }\n    unsafe {\n        let steps = &raw mut PLANTED_STEPS;\n        *steps = (*steps).wrapping_add(1);\n        if *steps == 20 {\n            BODIES[0] = BODIES[0] + 1.0e-9;\n        }\n    }\n}\n' },
+  { file: 'solver/src/law/state.rs', from: '        integrate(&mut self.bodies, loaded, mover, pusher)?;\n        rebuild_snapshot(&self.bodies, loaded, &mut self.snapshot)\n    }\n', to: '        integrate(&mut self.bodies, loaded, mover, pusher)?;\n        #[cfg(law_coverage)]\n        planted_skew(&mut self.bodies, loaded);\n        rebuild_snapshot(&self.bodies, loaded, &mut self.snapshot)\n    }\n' },
+  { file: 'solver/src/law/state.rs', from: '    pub(crate) fn rebuilds(&self) -> u32 {\n        self.builds\n    }\n}\n', to: '    pub(crate) fn rebuilds(&self) -> u32 {\n        self.builds\n    }\n}\n\n#[cfg(law_coverage)]\nstatic mut PLANTED_STEPS: u32 = 0;\n\n#[cfg(law_coverage)]\nfn planted_skew(bodies: &mut [f64], loaded: &Loaded) {\n    if loaded.signature.n_colliders != 8 {\n        return;\n    }\n    unsafe {\n        let steps = &raw mut PLANTED_STEPS;\n        *steps = (*steps).wrapping_add(1);\n        if *steps == 20 {\n            bodies[0] = bodies[0] + 1.0e-9;\n        }\n    }\n}\n' },
 ];
 
 /**
@@ -151,7 +152,7 @@ export const SKEW = [
 export const NO_SHIM = [{ file: 'solver/src/lib.rs', from: '// The coverage build\'s one symbol (T7b pin 3). The bench builds the law with\n// `-C instrument-coverage -Z no-profiler-runtime --cfg law_coverage`, and the\n// instrumented code still references `__llvm_profile_runtime`, which the\n// dropped runtime would have defined. Nothing else sets the cfg, so the\n// product binary never holds this static and its bytes do not move.\n#[cfg(law_coverage)]\n#[unsafe(no_mangle)]\npub static __llvm_profile_runtime: i32 = 0;\n\n', to: '' }];
 
 /** A base whose solver/ does not compile: a law function returns text. */
-export const BROKEN_LAW = [{ file: 'solver/src/rapier_law.rs', from: 'fn canon(x: f64) -> f64 {\n    if x == 0.0 { 0.0 } else { x }\n}\n', to: 'fn canon(x: f64) -> f64 {\n    if x == 0.0 { 0.0 } else { "x" }\n}\n' }];
+export const BROKEN_LAW = [{ file: 'solver/src/law/math.rs', from: 'pub(crate) fn canon(x: f64) -> f64 {\n    if x == 0.0 { 0.0 } else { x }\n}\n', to: 'pub(crate) fn canon(x: f64) -> f64 {\n    if x == 0.0 { 0.0 } else { "x" }\n}\n' }];
 
 /**
  * Planted in both trees alike, so it is no part of the change: the catalog

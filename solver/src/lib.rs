@@ -14,9 +14,13 @@
 
 #[cfg(target_arch = "wasm32")]
 mod arena;
+mod character_helpers;
 mod impulses;
 mod kcc;
+mod law;
 mod rapier_law;
+
+use law::{DT, G};
 
 // The coverage build's one symbol (T7b pin 3). The bench builds the law with
 // `-C instrument-coverage -Z no-profiler-runtime --cfg law_coverage`, and the
@@ -90,8 +94,6 @@ pub(crate) fn mode(slot: f64) -> Result<Mode, Refusal> {
     }
 }
 
-const DT: f64 = 1.0 / 64.0;
-const G: f64 = -8.0;
 const MAX_SPEED: f64 = 2.0;
 const UNDRIVEN_DRAG: f64 = 0.0;
 pub(crate) const MAX_BODIES: usize = 64;
@@ -106,17 +108,14 @@ pub(crate) const HZ: usize = 15;
 pub(crate) const DRIVEN: usize = 16;
 pub(crate) const COLLIDER_STRIDE: usize = 10;
 
-pub(crate) static mut BODIES: [f64; MAX_BODIES * BODY_STRIDE] = [0.0; MAX_BODIES * BODY_STRIDE];
-pub(crate) static mut COLLIDERS: [f64; MAX_COLLIDERS * COLLIDER_STRIDE] = [0.0; MAX_COLLIDERS * COLLIDER_STRIDE];
-
 #[unsafe(no_mangle)]
 pub extern "C" fn bodies_ptr() -> *mut f64 {
-    (&raw mut BODIES).cast::<f64>()
+    unsafe { (&mut *(&raw mut rapier_law::LAW)).bodies.as_mut_ptr() }
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn colliders_ptr() -> *mut f64 {
-    (&raw mut COLLIDERS).cast::<f64>()
+    unsafe { (&mut *(&raw mut rapier_law::LAW)).colliders.as_mut_ptr() }
 }
 
 fn js_min(a: f64, b: f64) -> f64 {
@@ -263,146 +262,153 @@ fn resolve_pair(bodies: &mut [f64], i: usize, j: usize) {
     }
 }
 
-/// One quantum. Returns 0 when a pose or a velocity is NaN, and before it
-/// moves anything when a body's mode is not 0, 1, 2, or 3.
-#[unsafe(no_mangle)]
-pub extern "C" fn step(n_bodies: u32, n_colliders: u32) -> u32 {
+/// One quantum of the E1 box step over explicit body and collider buffers.
+pub(crate) fn step_buffers(
+    bodies: &mut [f64],
+    colliders: &[f64],
+    n_bodies: u32,
+    n_colliders: u32,
+) -> u32 {
     if n_bodies as usize > MAX_BODIES || n_colliders as usize > MAX_COLLIDERS {
         return 0;
     }
     let n = n_bodies as usize;
     let nc = n_colliders as usize;
-    unsafe {
-        let bodies = &mut *(&raw mut BODIES);
-        let colliders = &*(&raw const COLLIDERS);
-        let mut i = 0usize;
-        while i < n {
-            if mode(*field(bodies, i, DRIVEN)).is_err() {
+    let mut i = 0usize;
+    while i < n {
+        if mode(*field(bodies, i, DRIVEN)).is_err() {
+            return 0;
+        }
+        i += 1;
+    }
+    let mut i = 0usize;
+    while i < n {
+        if !driven(bodies, i) {
+            let vx = *field(bodies, i, 3);
+            let vz = *field(bodies, i, 5);
+            *field(bodies, i, 3) = vx * UNDRIVEN_DRAG;
+            *field(bodies, i, 5) = vz * UNDRIVEN_DRAG;
+        }
+        let vy = *field(bodies, i, 4);
+        *field(bodies, i, 4) = vy + G * DT;
+        let x = *field(bodies, i, 0);
+        let y = *field(bodies, i, 1);
+        let z = *field(bodies, i, 2);
+        let vx = *field(bodies, i, 3);
+        let vy = *field(bodies, i, 4);
+        let vz = *field(bodies, i, 5);
+        *field(bodies, i, 0) = x + vx * DT;
+        *field(bodies, i, 1) = y + vy * DT;
+        *field(bodies, i, 2) = z + vz * DT;
+        let mut j = 0usize;
+        while j < nc {
+            let cmin_x = colliders[j * COLLIDER_STRIDE];
+            let cmax_x = colliders[j * COLLIDER_STRIDE + 1];
+            let cmin_y = colliders[j * COLLIDER_STRIDE + 2];
+            let cmax_y = colliders[j * COLLIDER_STRIDE + 3];
+            let cmin_z = colliders[j * COLLIDER_STRIDE + 4];
+            let cmax_z = colliders[j * COLLIDER_STRIDE + 5];
+            let hx = *field(bodies, i, HX);
+            let hy = *field(bodies, i, HY);
+            let hz = *field(bodies, i, HZ);
+            let bx = *field(bodies, i, 0);
+            let by = *field(bodies, i, 1);
+            let bz = *field(bodies, i, 2);
+            let bmin_x = bx - hx;
+            let bmax_x = bx + hx;
+            let bmin_y = by - hy;
+            let bmax_y = by + hy;
+            let bmin_z = bz - hz;
+            let bmax_z = bz + hz;
+            if bmax_x <= cmin_x
+                || bmin_x >= cmax_x
+                || bmax_y <= cmin_y
+                || bmin_y >= cmax_y
+                || bmax_z <= cmin_z
+                || bmin_z >= cmax_z
+            {
+                j += 1;
+                continue;
+            }
+            let faces = [
+                Face { axis: b'x', pen: bmax_x - cmin_x, dir: -1.0 },
+                Face { axis: b'x', pen: cmax_x - bmin_x, dir: 1.0 },
+                Face { axis: b'y', pen: bmax_y - cmin_y, dir: -1.0 },
+                Face { axis: b'y', pen: cmax_y - bmin_y, dir: 1.0 },
+                Face { axis: b'z', pen: bmax_z - cmin_z, dir: -1.0 },
+                Face { axis: b'z', pen: cmax_z - bmin_z, dir: 1.0 },
+            ];
+            let mut best = 0usize;
+            let mut f = 1usize;
+            while f < 6 {
+                if faces[f].pen < faces[best].pen
+                    || (faces[f].pen == faces[best].pen && rank(faces[f].axis) < rank(faces[best].axis))
+                {
+                    best = f;
+                }
+                f += 1;
+            }
+            let chosen = &faces[best];
+            if chosen.axis == b'x' {
+                let x = *field(bodies, i, 0);
+                let vx = *field(bodies, i, 3);
+                *field(bodies, i, 0) = x + chosen.dir * chosen.pen;
+                *field(bodies, i, 3) = 0.0 - vx;
+            } else if chosen.axis == b'y' {
+                let y = *field(bodies, i, 1);
+                let vy = *field(bodies, i, 4);
+                *field(bodies, i, 1) = y + chosen.dir * chosen.pen;
+                *field(bodies, i, 4) = 0.0 - vy;
+            } else {
+                let z = *field(bodies, i, 2);
+                let vz = *field(bodies, i, 5);
+                *field(bodies, i, 2) = z + chosen.dir * chosen.pen;
+                *field(bodies, i, 5) = 0.0 - vz;
+            }
+            j += 1;
+        }
+        let vx = *field(bodies, i, 3);
+        let vy = *field(bodies, i, 4);
+        let vz = *field(bodies, i, 5);
+        let speed2 = vx * vx + vy * vy + vz * vz;
+        if speed2 > MAX_SPEED * MAX_SPEED {
+            let speed = speed2.sqrt();
+            let scale = MAX_SPEED / speed;
+            *field(bodies, i, 3) = vx * scale;
+            *field(bodies, i, 4) = vy * scale;
+            *field(bodies, i, 5) = vz * scale;
+        }
+        i += 1;
+    }
+    let mut i = 0usize;
+    while i < n {
+        let mut j = i + 1;
+        while j < n {
+            resolve_pair(bodies, i, j);
+            j += 1;
+        }
+        i += 1;
+    }
+    let mut i = 0usize;
+    while i < n {
+        let mut slot = 0usize;
+        while slot < 6 {
+            if field(bodies, i, slot).is_nan() {
                 return 0;
             }
-            i += 1;
+            slot += 1;
         }
-        let mut i = 0usize;
-        while i < n {
-            if !driven(bodies, i) {
-                let vx = *field(bodies, i, 3);
-                let vz = *field(bodies, i, 5);
-                *field(bodies, i, 3) = vx * UNDRIVEN_DRAG;
-                *field(bodies, i, 5) = vz * UNDRIVEN_DRAG;
-            }
-            let vy = *field(bodies, i, 4);
-            *field(bodies, i, 4) = vy + G * DT;
-            let x = *field(bodies, i, 0);
-            let y = *field(bodies, i, 1);
-            let z = *field(bodies, i, 2);
-            let vx = *field(bodies, i, 3);
-            let vy = *field(bodies, i, 4);
-            let vz = *field(bodies, i, 5);
-            *field(bodies, i, 0) = x + vx * DT;
-            *field(bodies, i, 1) = y + vy * DT;
-            *field(bodies, i, 2) = z + vz * DT;
-            let mut j = 0usize;
-            while j < nc {
-                let cmin_x = colliders[j * COLLIDER_STRIDE];
-                let cmax_x = colliders[j * COLLIDER_STRIDE + 1];
-                let cmin_y = colliders[j * COLLIDER_STRIDE + 2];
-                let cmax_y = colliders[j * COLLIDER_STRIDE + 3];
-                let cmin_z = colliders[j * COLLIDER_STRIDE + 4];
-                let cmax_z = colliders[j * COLLIDER_STRIDE + 5];
-                let hx = *field(bodies, i, HX);
-                let hy = *field(bodies, i, HY);
-                let hz = *field(bodies, i, HZ);
-                let bx = *field(bodies, i, 0);
-                let by = *field(bodies, i, 1);
-                let bz = *field(bodies, i, 2);
-                let bmin_x = bx - hx;
-                let bmax_x = bx + hx;
-                let bmin_y = by - hy;
-                let bmax_y = by + hy;
-                let bmin_z = bz - hz;
-                let bmax_z = bz + hz;
-                if bmax_x <= cmin_x
-                    || bmin_x >= cmax_x
-                    || bmax_y <= cmin_y
-                    || bmin_y >= cmax_y
-                    || bmax_z <= cmin_z
-                    || bmin_z >= cmax_z
-                {
-                    j += 1;
-                    continue;
-                }
-                let faces = [
-                    Face { axis: b'x', pen: bmax_x - cmin_x, dir: -1.0 },
-                    Face { axis: b'x', pen: cmax_x - bmin_x, dir: 1.0 },
-                    Face { axis: b'y', pen: bmax_y - cmin_y, dir: -1.0 },
-                    Face { axis: b'y', pen: cmax_y - bmin_y, dir: 1.0 },
-                    Face { axis: b'z', pen: bmax_z - cmin_z, dir: -1.0 },
-                    Face { axis: b'z', pen: cmax_z - bmin_z, dir: 1.0 },
-                ];
-                let mut best = 0usize;
-                let mut f = 1usize;
-                while f < 6 {
-                    if faces[f].pen < faces[best].pen
-                        || (faces[f].pen == faces[best].pen && rank(faces[f].axis) < rank(faces[best].axis))
-                    {
-                        best = f;
-                    }
-                    f += 1;
-                }
-                let chosen = &faces[best];
-                if chosen.axis == b'x' {
-                    let x = *field(bodies, i, 0);
-                    let vx = *field(bodies, i, 3);
-                    *field(bodies, i, 0) = x + chosen.dir * chosen.pen;
-                    *field(bodies, i, 3) = 0.0 - vx;
-                } else if chosen.axis == b'y' {
-                    let y = *field(bodies, i, 1);
-                    let vy = *field(bodies, i, 4);
-                    *field(bodies, i, 1) = y + chosen.dir * chosen.pen;
-                    *field(bodies, i, 4) = 0.0 - vy;
-                } else {
-                    let z = *field(bodies, i, 2);
-                    let vz = *field(bodies, i, 5);
-                    *field(bodies, i, 2) = z + chosen.dir * chosen.pen;
-                    *field(bodies, i, 5) = 0.0 - vz;
-                }
-                j += 1;
-            }
-            let vx = *field(bodies, i, 3);
-            let vy = *field(bodies, i, 4);
-            let vz = *field(bodies, i, 5);
-            let speed2 = vx * vx + vy * vy + vz * vz;
-            if speed2 > MAX_SPEED * MAX_SPEED {
-                let speed = speed2.sqrt();
-                let scale = MAX_SPEED / speed;
-                *field(bodies, i, 3) = vx * scale;
-                *field(bodies, i, 4) = vy * scale;
-                *field(bodies, i, 5) = vz * scale;
-            }
-            i += 1;
-        }
-        let mut i = 0usize;
-        while i < n {
-            let mut j = i + 1;
-            while j < n {
-                resolve_pair(bodies, i, j);
-                j += 1;
-            }
-            i += 1;
-        }
-        let mut i = 0usize;
-        while i < n {
-            let mut slot = 0usize;
-            while slot < 6 {
-                if field(bodies, i, slot).is_nan() {
-                    return 0;
-                }
-                slot += 1;
-            }
-            i += 1;
-        }
+        i += 1;
     }
     1
+}
+
+/// One quantum. Returns 0 when a pose or a velocity is NaN, and before it
+/// moves anything when a body's mode is not 0, 1, 2, or 3.
+#[unsafe(no_mangle)]
+pub extern "C" fn step(n_bodies: u32, n_colliders: u32) -> u32 {
+    let law = unsafe { &mut *(&raw mut rapier_law::LAW) };
+    step_buffers(&mut law.bodies, &law.colliders, n_bodies, n_colliders)
 }
 
 // Re-export the product solver's C ABI entrypoints at the crate root so
