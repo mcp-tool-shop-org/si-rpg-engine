@@ -43,7 +43,7 @@
 // what its run kind needs (bundleProblem), naming the field.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, constants, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -173,14 +173,28 @@ export function denseImage(sparse) {
 // ---------------------------------------------------------------------------
 // Making, writing, and reading.
 
+/** @type {string | null} */
+let defaultBundleDir = null;
+
 /**
- * Where bundles are written: $SI_RPG_BUNDLES, or a directory under the
- * temporary one. CI and the corpus job set it and upload it; `load world`
- * writes a sweep's finding there (T6), so it lives with the bundle and not
- * in the harness, which the packages never import.
+ * Where bundles are written: $SI_RPG_BUNDLES, or a private unpredictable
+ * directory under the temporary one (mode 0700 on POSIX). CI and the corpus
+ * job set it and upload it; `load world` writes a sweep's finding there (T6),
+ * so it lives with the bundle and not in the harness, which the packages never
+ * import.
  */
 export function bundleDir() {
-  return process.env.SI_RPG_BUNDLES || join(tmpdir(), 'si-rpg-bundles');
+  if (process.env.SI_RPG_BUNDLES) {
+    return process.env.SI_RPG_BUNDLES;
+  }
+  if (!defaultBundleDir) {
+    const dir = mkdtempSync(join(tmpdir(), 'si-rpg-bundles-'));
+    if (process.platform !== 'win32') {
+      chmodSync(dir, 0o700);
+    }
+    defaultBundleDir = dir;
+  }
+  return defaultBundleDir;
 }
 
 /**
@@ -306,20 +320,91 @@ function slug(name) {
 }
 
 /**
+ * Ensure `dir` exists as a real directory owned by the current user and is not
+ * a symlink. Prevents local symlink redirection when writing failure bundles.
+ * @param {string} dir
+ */
+function ensureSafeBundleDir(dir) {
+  /** @param {string} target */
+  const verify = (target) => {
+    const st = lstatSync(target);
+    if (st.isSymbolicLink()) {
+      throw new Error('refusing to write bundle into symlinked directory: ' + target);
+    }
+    if (!st.isDirectory()) {
+      throw new Error('bundle directory is not a directory: ' + target);
+    }
+    if (typeof process.getuid === 'function' && st.uid !== process.getuid()) {
+      throw new Error('refusing to write bundle into directory not owned by current user: ' + target);
+    }
+  };
+  try {
+    verify(dir);
+  } catch (err) {
+    if (/** @type {NodeJS.ErrnoException} */ (err)?.code !== 'ENOENT') {
+      throw err;
+    }
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    verify(dir);
+  }
+}
+
+/**
  * Writes `<name>.bundle.json` into the directory and returns its path. An
- * existing file of that name is kept and the new one numbered.
+ * existing regular file of that name is kept and the new one numbered.
+ * Refuses symlinked directories, directories owned by another user on POSIX,
+ * and pre-planted or dangling symlink targets via O_CREAT | O_EXCL | O_NOFOLLOW.
  * @param {Bundle} bundle
  * @param {string} dir
  */
 export function writeBundle(bundle, dir) {
-  mkdirSync(dir, { recursive: true });
+  ensureSafeBundleDir(dir);
   const base = slug(bundle.name);
-  let path = join(dir, base + '.bundle.json');
-  for (let n = 2; existsSync(path); n = n + 1) {
-    path = join(dir, base + '-' + n + '.bundle.json');
+  const text = bundleText(bundle);
+  const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW || 0);
+  for (let n = 1; n <= 10000; n = n + 1) {
+    const candidate = join(dir, (n === 1 ? base : base + '-' + n) + '.bundle.json');
+    try {
+      const existing = lstatSync(candidate);
+      if (existing.isSymbolicLink()) {
+        throw new Error('refusing to write bundle through symlink: ' + candidate);
+      }
+      continue;
+    } catch (err) {
+      if (/** @type {NodeJS.ErrnoException} */ (err)?.code !== 'ENOENT') {
+        throw err;
+      }
+    }
+    let fd;
+    try {
+      fd = openSync(candidate, flags, 0o600);
+    } catch (err) {
+      const code = /** @type {NodeJS.ErrnoException} */ (err)?.code;
+      if (code === 'ELOOP') {
+        throw new Error('refusing to write bundle through symlink: ' + candidate);
+      }
+      if (code === 'EEXIST') {
+        try {
+          if (lstatSync(candidate).isSymbolicLink()) {
+            throw new Error('refusing to write bundle through symlink: ' + candidate);
+          }
+        } catch (lstatErr) {
+          if (/** @type {NodeJS.ErrnoException} */ (lstatErr)?.code !== 'ENOENT') {
+            throw lstatErr;
+          }
+        }
+        continue;
+      }
+      throw err;
+    }
+    try {
+      writeFileSync(fd, text, 'utf8');
+    } finally {
+      closeSync(fd);
+    }
+    return candidate;
   }
-  writeFileSync(path, bundleText(bundle));
-  return path;
+  throw new Error('could not allocate unique bundle path in ' + dir);
 }
 
 /**
