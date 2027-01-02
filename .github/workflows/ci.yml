@@ -21,6 +21,7 @@ on:
       - tsconfig.json
       - solver/**
       - fuzz/**
+      - site/**
       - tools/**
       - .github/workflows/ci.yml
       # Codecov reads its status and comment settings from this file.
@@ -47,6 +48,8 @@ jobs:
       COVERAGE_LEG: ${{ github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -82,6 +85,13 @@ jobs:
       - name: Run the law's native tests
         working-directory: solver
         run: cargo test --release --locked
+      - uses: taiki-e/install-action@861a07ce7084f55488e375df125cdc99bba60eb7
+        with:
+          tool: cargo-audit
+      - name: Audit Rust solver lockfile
+        run: cargo audit --file solver/Cargo.lock
+      - name: Compile Rust fuzz targets
+        run: cargo check --manifest-path fuzz/Cargo.toml --all-targets
       - name: Check the kernel contract
         run: npm run typecheck
       # The course and the outcome tests say what happened, by name. They run
@@ -102,6 +112,8 @@ jobs:
       # is newest on the day.
       - name: Coverage report for Codecov
         if: ${{ env.COVERAGE_LEG == 'true' }}
+        env:
+          npm_config_ignore_scripts: "true"
         run: npx --yes c8@12.0.0 report --temp-directory "$RUNNER_TEMP/v8-coverage" --reporter=lcov --reporter=text-summary --report-dir coverage/c8
       # The codecov job below uploads what these two steps save; this job
       # never holds an OIDC token. Coverage is saved when the tests passed,
@@ -215,6 +227,8 @@ jobs:
       - name: Check the golden behaviour numbers
         run: npm run check
       - name: Check the Atlas map
+        env:
+          npm_config_ignore_scripts: "true"
         run: npx --yes @dogfood-lab/atlas@1.28.0 check
       # The ARM lane tests these bytes, not a rebuild: the module that embeds
       # the pinned Linux binary, and node's x64 trace of the product scene.
@@ -321,6 +335,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -381,3 +397,28 @@ jobs:
           path: ${{ runner.temp }}/traces/
           if-no-files-found: ignore
           retention-days: 14
+
+  site:
+    name: site audit + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+      - name: Audit site dependencies
+        working-directory: site
+        run: npm audit --audit-level=high
+      - name: Build site
+        working-directory: site
+        run: npm run build

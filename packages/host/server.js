@@ -9,6 +9,102 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 
 /**
+ * Accepts only loopback Host headers (127.0.0.1, localhost, [::1]) with an
+ * optional port to block DNS rebinding attacks against the local debug server.
+ * @param {string | undefined} rawHost
+ * @returns {boolean}
+ */
+export function isLoopbackHost(rawHost) {
+  if (typeof rawHost !== 'string' || rawHost.length === 0) {
+    return false;
+  }
+  const value = rawHost.trim().toLowerCase();
+  if (value.startsWith('[')) {
+    const close = value.indexOf(']');
+    if (close < 0) {
+      return false;
+    }
+    const addr = value.slice(0, close + 1);
+    if (addr !== '[::1]') {
+      return false;
+    }
+    const rest = value.slice(close + 1);
+    if (rest === '') {
+      return true;
+    }
+    return /^:\d{1,5}$/.test(rest) && Number(rest.slice(1)) >= 1 && Number(rest.slice(1)) <= 65535;
+  }
+  const colon = value.indexOf(':');
+  const hostname = colon >= 0 ? value.slice(0, colon) : value;
+  if (hostname !== '127.0.0.1' && hostname !== 'localhost') {
+    return false;
+  }
+  if (colon < 0) {
+    return true;
+  }
+  const portText = value.slice(colon + 1);
+  if (!/^\d{1,5}$/.test(portText)) {
+    return false;
+  }
+  const port = Number(portText);
+  return port >= 1 && port <= 65535;
+}
+
+/**
+ * Validates Host, Origin, and Sec-Fetch-Site headers on every request so
+ * cross-site webpages and DNS-rebound origins cannot read frames or inject intents.
+ * @param {import('node:http').IncomingMessage} req
+ * @returns {{ ok: true } | { ok: false, status: number, reason: string }}
+ */
+function checkRequestTrust(req) {
+  const host = typeof req.headers.host === 'string' ? req.headers.host.trim() : '';
+  if (!isLoopbackHost(host)) {
+    return { ok: false, status: 403, reason: 'forbidden host' };
+  }
+
+  const fetchSite = req.headers['sec-fetch-site'];
+  if (fetchSite !== undefined) {
+    const siteValue = Array.isArray(fetchSite) ? fetchSite[0] : fetchSite;
+    const normalized = String(siteValue).trim().toLowerCase();
+    if (normalized !== 'same-origin' && normalized !== 'none') {
+      return { ok: false, status: 403, reason: 'cross-site request blocked' };
+    }
+  }
+
+  const origin = req.headers.origin;
+  if (origin !== undefined) {
+    const originValue = Array.isArray(origin) ? origin[0] : origin;
+    if (typeof originValue !== 'string' || originValue === '' || originValue === 'null') {
+      return { ok: false, status: 403, reason: 'forbidden origin' };
+    }
+    /** @type {URL} */
+    let parsed;
+    try {
+      parsed = new URL(originValue);
+    } catch {
+      return { ok: false, status: 403, reason: 'forbidden origin' };
+    }
+    if (parsed.protocol !== 'http:' || !isLoopbackHost(parsed.host) || parsed.host.toLowerCase() !== host.toLowerCase()) {
+      return { ok: false, status: 403, reason: 'forbidden origin' };
+    }
+  }
+
+  return { ok: true };
+}
+
+/**
+ * @param {string | string[] | undefined} rawContentType
+ * @returns {boolean}
+ */
+function isJsonContentType(rawContentType) {
+  if (typeof rawContentType !== 'string') {
+    return false;
+  }
+  const mediaType = rawContentType.split(';')[0].trim().toLowerCase();
+  return mediaType === 'application/json';
+}
+
+/**
  * @param {ReturnType<import('./session.js').createSession>} session
  */
 export function createHostServer(session) {
@@ -30,6 +126,17 @@ export function createHostServer(session) {
   });
 
   return createServer((req, res) => {
+    res.setHeader('x-content-type-options', 'nosniff');
+    res.setHeader('x-frame-options', 'DENY');
+    res.setHeader('referrer-policy', 'no-referrer');
+
+    const trust = checkRequestTrust(req);
+    if (!trust.ok) {
+      res.writeHead(trust.status, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ admitted: false, reason: trust.reason }));
+      return;
+    }
+
     const url = req.url || '/';
     if (req.method === 'GET' && (url === '/' || url === '/index.html')) {
       res.setHeader('content-type', 'text/html; charset=utf-8');
@@ -55,6 +162,11 @@ export function createHostServer(session) {
       return;
     }
     if (req.method === 'POST' && url === '/intent') {
+      if (!isJsonContentType(req.headers['content-type'])) {
+        res.writeHead(415, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ admitted: false, reason: 'content-type must be application/json' }));
+        return;
+      }
       /** @type {Buffer[]} */
       const chunks = [];
       let size = 0;

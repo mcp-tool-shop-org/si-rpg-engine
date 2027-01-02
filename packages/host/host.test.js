@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { request as httpRequest } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { blendBody, canvasToWorld, fit, groundTarget, projectionAxes, projectedOutline, projectedSpan, worldToCanvas } from './view.js';
 import { createSession, startPump } from './session.js';
@@ -8,7 +9,7 @@ import { loadIntentRules } from '../tick/predicates.js';
 import { createTick } from '../tick/tick.js';
 import { createWorld } from '../tick/world.js';
 import { loadScene } from '../tick/scene.js';
-import { createHostServer } from './server.js';
+import { createHostServer, isLoopbackHost } from './server.js';
 
 test('the blend cuts a jump and slides an ordinary step', () => {
   const dt = 1 / 64;
@@ -225,4 +226,170 @@ test('a host session includes the scene mesh in the same initial frame as a dire
     retired: catalog.retired, memory: createMemory() });
   assert.equal(createSession(scene, 'reference').frame().hash, tick.frame().hash);
   assert.notEqual(createSession(loaded.scene, 'reference').frame().hash, tick.frame().hash);
+});
+
+/**
+ * Send a raw HTTP request with explicit Host/Origin/Sec-Fetch-Site/Content-Type headers.
+ * @param {number} port
+ * @param {{ method: string, path: string, headers?: Record<string, string>, body?: string }} opts
+ * @returns {Promise<{ status: number, body: string, headers: import('node:http').IncomingHttpHeaders }>}
+ */
+function rawRequest(port, opts) {
+  return new Promise((resolve, reject) => {
+    const req = httpRequest(
+      {
+        host: '127.0.0.1',
+        port,
+        method: opts.method,
+        path: opts.path,
+        headers: opts.headers,
+      },
+      (res) => {
+        /** @type {Buffer[]} */
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => {
+          resolve({
+            status: res.statusCode ?? 0,
+            body: Buffer.concat(chunks).toString('utf8'),
+            headers: res.headers,
+          });
+        });
+      },
+    );
+    req.on('error', reject);
+    if (opts.body !== undefined) {
+      req.write(opts.body);
+    }
+    req.end();
+  });
+}
+
+test('isLoopbackHost accepts only loopback hosts with valid optional ports', () => {
+  assert.equal(isLoopbackHost('127.0.0.1'), true);
+  assert.equal(isLoopbackHost('127.0.0.1:4173'), true);
+  assert.equal(isLoopbackHost('localhost:4173'), true);
+  assert.equal(isLoopbackHost('[::1]:4173'), true);
+  assert.equal(isLoopbackHost('[::1]'), true);
+  assert.equal(isLoopbackHost('evil.example:4173'), false);
+  assert.equal(isLoopbackHost('127.0.0.1.evil.example:4173'), false);
+  assert.equal(isLoopbackHost('127.0.0.1:99999'), false);
+  assert.equal(isLoopbackHost(''), false);
+  assert.equal(isLoopbackHost(undefined), false);
+});
+
+test('host server blocks DNS rebinding, cross-site CSRF, and non-JSON POST /intent requests', async () => {
+  const session = createSession();
+  const server = createHostServer(session);
+  await new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve(undefined));
+  });
+  const address = server.address();
+  const port = address && typeof address === 'object' ? address.port : 0;
+  const intentPayload = JSON.stringify({ verb: 'move', actor: 'walker', target: { x: 2, z: 0 } });
+
+  try {
+    // 1. DNS rebinding via non-loopback Host header is blocked on /frames and /intent
+    const rebindFrames = await rawRequest(port, {
+      method: 'GET',
+      path: '/frames',
+      headers: { host: 'attacker.example:' + port },
+    });
+    assert.equal(rebindFrames.status, 403);
+    assert.equal(rebindFrames.headers['x-content-type-options'], 'nosniff');
+    assert.equal(rebindFrames.headers['x-frame-options'], 'DENY');
+
+    const rebindIntent = await rawRequest(port, {
+      method: 'POST',
+      path: '/intent',
+      headers: { host: 'attacker.example:' + port, 'content-type': 'application/json' },
+      body: intentPayload,
+    });
+    assert.equal(rebindIntent.status, 403);
+
+    // 2. Cross-site Origin / null Origin / mismatched port Origin are blocked
+    for (const badOrigin of ['https://evil.example', 'null', 'http://127.0.0.1:9999']) {
+      const res = await rawRequest(port, {
+        method: 'POST',
+        path: '/intent',
+        headers: {
+          host: '127.0.0.1:' + port,
+          origin: badOrigin,
+          'content-type': 'application/json',
+        },
+        body: intentPayload,
+      });
+      assert.equal(res.status, 403, 'expected 403 for Origin: ' + badOrigin);
+    }
+
+    // 3. Cross-site Sec-Fetch-Site is blocked
+    for (const badSite of ['cross-site', 'same-site']) {
+      const res = await rawRequest(port, {
+        method: 'POST',
+        path: '/intent',
+        headers: {
+          host: '127.0.0.1:' + port,
+          'sec-fetch-site': badSite,
+          'content-type': 'application/json',
+        },
+        body: intentPayload,
+      });
+      assert.equal(res.status, 403, 'expected 403 for Sec-Fetch-Site: ' + badSite);
+    }
+
+    // 4. Non-JSON Content-Type (simple-request CSRF) is blocked with 415
+    for (const badCt of ['text/plain', 'application/x-www-form-urlencoded']) {
+      const res = await rawRequest(port, {
+        method: 'POST',
+        path: '/intent',
+        headers: {
+          host: '127.0.0.1:' + port,
+          'content-type': badCt,
+        },
+        body: intentPayload,
+      });
+      assert.equal(res.status, 415, 'expected 415 for Content-Type: ' + badCt);
+    }
+
+    // Zero intents were admitted by any rejected request
+    assert.equal(session.log().length, 0);
+
+    // 5. Same-origin loopback browser POST with application/json succeeds
+    const ok = await rawRequest(port, {
+      method: 'POST',
+      path: '/intent',
+      headers: {
+        host: '127.0.0.1:' + port,
+        origin: 'http://127.0.0.1:' + port,
+        'sec-fetch-site': 'same-origin',
+        'content-type': 'application/json; charset=utf-8',
+      },
+      body: intentPayload,
+    });
+    assert.equal(ok.status, 200);
+    assert.equal(JSON.parse(ok.body).admitted, true);
+    assert.equal(session.log().length, 1);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('debug host page and docs stylesheet provide semantic landmarks, keyboard controls, live regions, and light-theme contrast', () => {
+  const page = readFileSync(new URL('./page.html', import.meta.url), 'utf8');
+  assert.match(page, /<header>/);
+  assert.match(page, /<h1>/);
+  assert.match(page, /<main\b/);
+  assert.match(page, /role="toolbar"/);
+  assert.match(page, /id="run-verb"/);
+  assert.match(page, /<canvas id="room"[^>]*tabindex="0"[^>]*aria-label=/);
+  assert.match(page, /id="status"[^>]*aria-live="polite"/);
+  assert.match(page, /id="projection"[^>]*aria-live="polite"/);
+  assert.match(page, /id="reason"[^>]*role="alert"[^>]*aria-live="assertive"/);
+  assert.match(page, /isShortcutScopedOut/);
+  assert.match(page, /:focus-visible/);
+
+  const css = readFileSync(new URL('../../site/src/styles/starlight-custom.css', import.meta.url), 'utf8');
+  assert.match(css, /:root\[data-theme='light'\]/);
+  assert.match(css, /--sl-color-accent-high:\s*#1e3a8a/);
+  assert.match(css, /:focus-visible/);
 });

@@ -7,25 +7,68 @@
   <style>
     html, body { margin: 0; height: 100%; background: #14181c; color: #e7e1d5; font: 14px/1.4 ui-sans-serif, system-ui, sans-serif; }
     body { display: flex; flex-direction: column; }
-    header { padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #e0a15a; color: #14181c; padding: 8px 12px; font-weight: 600; text-decoration: none; z-index: 10; }
+    .skip-link:focus { left: 10px; top: 10px; }
+    header { padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+    header h1 { margin: 0; font-size: 16px; line-height: 1.3; }
     header p { margin: 0; max-width: 100%; }
+    main { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .controls { padding: 4px 14px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .control-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .group-label { font-size: 12px; color: #c9c2b4; margin-right: 2px; }
+    button { background: #24303c; color: #e7e1d5; border: 1px solid #6c7d8e; border-radius: 4px; padding: 4px 9px; font: inherit; cursor: pointer; }
+    button:hover { background: #2f3e4d; }
+    button[aria-pressed="true"] { background: #e0a15a; color: #14181c; border-color: #f3c283; font-weight: 600; }
+    button:focus-visible, canvas:focus-visible, a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
     #status { word-break: break-all; }
     #projection, #reason, #door { min-height: 1.2em; margin: 0 14px; }
-    #reason { color: #e0a15a; }
+    #reason { color: #f0b26a; }
     #door { color: #e7e1d5; }
     #stage { flex: 1 1 auto; min-width: 0; min-height: 0; position: relative; }
     canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#room">Skip to simulation viewport</a>
   <header>
-    <p><strong>Debug view of the tick.</strong> Boxes are the committed state, nothing more. Left and right move on the ground. P pushes the nearest body. Click a ground point. x, y, and z choose the axis looked along.</p>
-    <p id="status">connecting</p>
+    <div>
+      <h1>si-rpg-engine debug view</h1>
+      <p>Boxes are the committed state, nothing more. Use toolbar buttons or focus the viewport for arrow movement, Enter/Space to run the active verb, P to push, and x/y/z to choose projection axis.</p>
+    </div>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">connecting</p>
   </header>
-  <p id="projection">projection: x-y, looking along z</p>
-  <p id="reason"></p>
-  <p id="door"></p>
-  <div id="stage"><canvas id="room"></canvas></div>
+  <main id="main">
+    <div class="controls" role="toolbar" aria-label="Simulation controls">
+      <div class="control-group" role="group" aria-label="Verb mode">
+        <span class="group-label">Verb:</span>
+        <button type="button" data-verb="move" aria-pressed="true">Move (M)</button>
+        <button type="button" data-verb="climb" aria-pressed="false">Climb (C)</button>
+        <button type="button" data-verb="pick-up" aria-pressed="false">Pick up (G)</button>
+        <button type="button" data-verb="drop" aria-pressed="false">Drop (Shift+D)</button>
+        <button type="button" data-verb="use" aria-pressed="false">Use (U)</button>
+      </div>
+      <div class="control-group" role="group" aria-label="Actions">
+        <button type="button" id="run-verb">Run verb (Enter)</button>
+        <button type="button" id="push-nearest">Push nearest (P)</button>
+        <button type="button" data-dir="left" aria-label="Move left">Left</button>
+        <button type="button" data-dir="right" aria-label="Move right">Right</button>
+        <button type="button" data-dir="up" aria-label="Move up">Up</button>
+        <button type="button" data-dir="down" aria-label="Move down">Down</button>
+      </div>
+      <div class="control-group" role="group" aria-label="Projection axis">
+        <span class="group-label">Axis:</span>
+        <button type="button" data-axis="x" aria-pressed="false">X</button>
+        <button type="button" data-axis="y" aria-pressed="false">Y</button>
+        <button type="button" data-axis="z" aria-pressed="true">Z</button>
+      </div>
+    </div>
+    <p id="projection" role="status" aria-live="polite" aria-atomic="true">projection: x-y, looking along z</p>
+    <p id="reason" role="alert" aria-live="assertive" aria-atomic="true"></p>
+    <p id="door" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="stage">
+      <canvas id="room" tabindex="0" role="img" aria-label="Committed simulation viewport. Press arrow keys to move, Enter or Space to run the selected verb, P to push, or X, Y, Z to switch projection axis."></canvas>
+    </div>
+  </main>
   <script type="module">
     import { fit, worldToCanvas, canvasToWorld, blendBody, projectionAxes, projectedSpan, projectedOutline, groundTarget } from '/view.js';
 
@@ -35,12 +78,32 @@
     const projection = document.getElementById('projection');
     const reason = document.getElementById('reason');
     const door = document.getElementById('door');
+    const verbButtons = Array.from(document.querySelectorAll('button[data-verb]'));
+    const axisButtons = Array.from(document.querySelectorAll('button[data-axis]'));
+    const dirButtons = Array.from(document.querySelectorAll('button[data-dir]'));
+    const runVerbButton = document.getElementById('run-verb');
+    const pushNearestButton = document.getElementById('push-nearest');
     let world = null;
     let previous = null;
     let newest = null;
     let arrived = 0;
     let along = 'z';
     let verbMode = 'move';
+
+    function setVerbMode(nextVerb) {
+      verbMode = nextVerb;
+      for (const btn of verbButtons) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.verb === verbMode));
+      }
+    }
+
+    function setProjectionAxis(nextAxis) {
+      along = nextAxis;
+      for (const btn of axisButtons) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.axis === along));
+      }
+      showProjection();
+    }
 
     function showProjection() {
       projection.textContent = 'projection: ' + projectionAxes(along).label;
@@ -196,16 +259,11 @@
       return newest.bodies.find((body) => body.id === 'walker') || newest.bodies[0];
     }
 
-    canvas.addEventListener('pointerdown', (event) => {
+    function executeVerb(targetPoint) {
       const actor = walker();
       if (!actor) {
         return;
       }
-      const rectBox = canvas.getBoundingClientRect();
-      const ratio = canvas.width / rectBox.width;
-      const view = viewOf();
-      const point = canvasToWorld(view, (event.clientX - rectBox.left) * ratio, (event.clientY - rectBox.top) * ratio);
-      const ground = groundTarget(along, point.x, point.y, actor);
       if (verbMode === 'pick-up' || verbMode === 'use') {
         let nearest = null;
         let nearestDistance = Infinity;
@@ -230,20 +288,85 @@
           return;
         }
       }
-      send({ verb: verbMode, actor: 'walker', target: ground });
+      const fallbackTarget = targetPoint || { x: actor.x + 1, z: actor.z };
+      send({ verb: verbMode, actor: 'walker', target: fallbackTarget });
+    }
+
+    function moveDirection(direction) {
+      const axes = projectionAxes(along);
+      const actor = walker();
+      const horizontal = direction === 'left' || direction === 'right';
+      const axis = horizontal ? axes.horizontal : axes.vertical;
+      if (!actor || axis === 'y') {
+        send({ verb: 'move', actor: 'walker', direction: horizontal ? direction : (direction === 'up' ? 'up' : 'down') });
+        return;
+      }
+      const sign = direction === 'left' || direction === 'down' ? -1 : 1;
+      const target = { x: actor.x, z: actor.z };
+      target[axis] = actor[axis] + sign;
+      send({ verb: 'move', actor: 'walker', target });
+    }
+
+    for (const btn of verbButtons) {
+      btn.addEventListener('click', () => setVerbMode(btn.dataset.verb));
+    }
+    for (const btn of axisButtons) {
+      btn.addEventListener('click', () => setProjectionAxis(btn.dataset.axis));
+    }
+    for (const btn of dirButtons) {
+      btn.addEventListener('click', () => moveDirection(btn.dataset.dir));
+    }
+    runVerbButton.addEventListener('click', () => executeVerb(null));
+    pushNearestButton.addEventListener('click', () => send({ verb: 'push', actor: 'walker' }));
+
+    canvas.addEventListener('pointerdown', (event) => {
+      canvas.focus();
+      const actor = walker();
+      if (!actor) {
+        return;
+      }
+      const rectBox = canvas.getBoundingClientRect();
+      const ratio = canvas.width / rectBox.width;
+      const view = viewOf();
+      const point = canvasToWorld(view, (event.clientX - rectBox.left) * ratio, (event.clientY - rectBox.top) * ratio);
+      const ground = groundTarget(along, point.x, point.y, actor);
+      executeVerb(ground);
+    });
+
+    function isShortcutScopedOut(target) {
+      if (!(target instanceof HTMLElement)) {
+        return false;
+      }
+      if (target.isContentEditable) {
+        return true;
+      }
+      const tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A';
+    }
+
+    canvas.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        executeVerb(null);
+      }
     });
 
     window.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || isShortcutScopedOut(event.target)) {
+        return;
+      }
       if (event.key === 'x' || event.key === 'y' || event.key === 'z') {
         event.preventDefault();
-        along = event.key;
-        showProjection();
+        setProjectionAxis(event.key);
         return;
       }
       const verbKeys = { m: 'move', M: 'move', c: 'climb', C: 'climb', g: 'pick-up', G: 'pick-up', D: 'drop', u: 'use', U: 'use' };
       if (verbKeys[event.key]) {
         event.preventDefault();
-        verbMode = verbKeys[event.key];
+        setVerbMode(verbKeys[event.key]);
         return;
       }
       if (event.key === 'p' || event.key === 'P') {
@@ -257,18 +380,7 @@
         return;
       }
       event.preventDefault();
-      const axes = projectionAxes(along);
-      const actor = walker();
-      const horizontal = direction === 'left' || direction === 'right';
-      const axis = horizontal ? axes.horizontal : axes.vertical;
-      if (!actor || axis === 'y') {
-        send({ verb: 'move', actor: 'walker', direction: horizontal ? direction : (direction === 'up' ? 'up' : 'down') });
-        return;
-      }
-      const sign = direction === 'left' || direction === 'down' ? -1 : 1;
-      const target = { x: actor.x, z: actor.z };
-      target[axis] = actor[axis] + sign;
-      send({ verb: 'move', actor: 'walker', target });
+      moveDirection(direction);
     });
 
     const response = await fetch('/frames');
